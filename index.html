@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2563eb">
+  <title>FonnyApp</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f3f6fb;
+      color: #172033;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    main {
+      width: min(100%, 440px);
+      padding: 32px;
+      border: 1px solid #e3e9f2;
+      border-radius: 24px;
+      background: white;
+      box-shadow: 0 16px 48px rgb(23 32 51 / 8%);
+      text-align: center;
+    }
+    .icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 20px;
+      display: grid;
+      place-items: center;
+      border-radius: 20px;
+      background: #2563eb;
+      color: white;
+      font-size: 30px;
+      font-weight: 700;
+    }
+    h1 { margin: 0 0 10px; font-size: 30px; }
+    p { margin: 0 0 24px; color: #61708a; line-height: 1.5; }
+    button {
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: 12px;
+      background: #2563eb;
+      color: white;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:active { background: #1d4ed8; }
+    #message { min-height: 24px; margin: 16px 0 0; color: #2563eb; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="icon" aria-hidden="true">F</div>
+    <h1>FonnyApp</h1>
+    <p>¡Tu primera página está lista! Desde aquí podemos ir añadiendo funciones.</p>
+    <button id="test-button" type="button">Probar</button>
+    <p id="message" aria-live="polite"></p>
+  </main>
+  <script>
+    const button = document.querySelector('#test-button');
+    const message = document.querySelector('#message');
+    button.addEventListener('click', () => {
+      message.textContent = '¡Funciona! Ya podemos seguir construyendo FonnyApp.';
+    });
+  </script>
+</body>
+</html>
