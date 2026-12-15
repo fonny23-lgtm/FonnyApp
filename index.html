@@ -323,7 +323,6 @@
     .calendar-day:disabled { color: #b9c0bb; cursor: default; }
     .calendar-day.today { background: var(--accent); color: #fff; font-weight: 750; }
     .calendar-day.selected:not(.today) { box-shadow: inset 0 0 0 2px var(--accent); }
-    .calendar-day.today .calendar-indicator { background: #fff; }
     .calendar-day[aria-current="date"] .day-number { font-weight: 760; }
     .day-number { font-size: 13px; }
     .calendar-indicator { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
@@ -332,6 +331,18 @@
     .calendar-legend { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--muted); font-size: 12px; }
     .legend-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
     .calendar-empty { padding: 24px 10px; color: var(--muted); text-align: center; font-size: 13px; }
+    .history-food[hidden] { display: none; }
+    .history-food .calorie-balance { margin-top: 12px; }
+    .history-food-meal { padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .history-food-meal:last-child { border-bottom: 0; }
+    .history-food-meal-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .history-food-meal-heading strong { font-size: 14px; }
+    .history-food-meal-heading span { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .history-food-description { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .history-food-ingredients { display: grid; gap: 5px; margin: 9px 0 0; padding: 0; list-style: none; }
+    .history-food-ingredients li { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12px; }
+    .history-food-ingredients strong { color: var(--text); white-space: nowrap; }
+    .history-food-open { margin-top: 12px; }
 
     .settings-title { margin: 0; font-size: 29px; letter-spacing: -.04em; }
     .settings-intro { margin: 7px 0 20px; color: var(--muted); line-height: 1.5; }
@@ -590,6 +601,20 @@
         </form>
         <p class="limit-note" id="limit-note" hidden>Ya has definido tus 3 objetivos de hoy.</p>
         <p class="save-note" id="goal-save-note" role="status">Se guardan automáticamente en este dispositivo y quedan asociados a este día.</p>
+        <section class="history-food" id="history-food" aria-labelledby="history-food-title" hidden>
+          <div class="section-heading"><h2 id="history-food-title">Alimentación de este día</h2></div>
+          <div class="card">
+            <div class="calorie-balance">
+              <div class="calorie-stat"><span>Calorías consumidas</span><strong id="history-food-total">0 kcal</strong></div>
+              <div class="calorie-stat"><span>Objetivo diario</span><strong id="history-food-target">Sin definir</strong></div>
+            </div>
+            <div class="calorie-difference neutral" id="history-food-difference">Sin objetivo de calorías guardado.</div>
+          </div>
+          <div class="section-heading"><h2>Detalle de las comidas</h2></div>
+          <div id="history-food-meals"></div>
+          <p class="food-empty" id="history-food-empty" hidden>No hay comidas, fotos ni estimaciones guardadas para este día.</p>
+          <button class="secondary-button history-food-open" id="open-selected-day-food" type="button">Abrir alimentación de este día</button>
+        </section>
       </section>
 
       <section class="view" id="calendar-view" aria-labelledby="calendar-title" hidden>
@@ -609,12 +634,12 @@
             <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
           </div>
           <div class="calendar-grid" id="calendar-grid" aria-label="Días del mes"></div>
-          <div class="calendar-legend"><span class="legend-dot" aria-hidden="true"></span><span>Día con objetivos guardados</span></div>
+          <div class="calendar-legend"><span class="legend-dot" aria-hidden="true"></span><span>Día con objetivos o alimentación guardados</span></div>
         </div>
       </section>
 
       <section class="view" id="food-view" aria-labelledby="food-title" hidden>
-        <button class="back-button view-back" id="food-back" type="button"><span aria-hidden="true">←</span>Volver a Hoy</button>
+        <button class="back-button view-back" id="food-back" type="button"><span aria-hidden="true">←</span><span id="food-back-label">Volver a Hoy</span></button>
         <p class="date-label">ALIMENTACIÓN</p>
         <h1 id="food-title">Mis comidas</h1>
         <p class="subtitle">Registra las comidas, añade fotos y revisa una estimación de calorías.</p>
@@ -719,6 +744,17 @@
     const goalHistory = storedGoals && typeof storedGoals === 'object' && !Array.isArray(storedGoals) ? storedGoals : {};
     const storedFood = JSON.parse(localStorage.getItem(foodStorageKey) || '{}');
     const foodHistory = storedFood && typeof storedFood === 'object' && !Array.isArray(storedFood) ? storedFood : {};
+    const storedCalorieTarget = Number(localStorage.getItem(calorieTargetKey)) || 0;
+    if (storedCalorieTarget) {
+      let updatedFoodHistory = false;
+      for (const day of Object.values(foodHistory)) {
+        if (day?.meals && !Number.isFinite(Number(day.calorieTarget))) {
+          day.calorieTarget = storedCalorieTarget;
+          updatedFoodHistory = true;
+        }
+      }
+      if (updatedFoodHistory) localStorage.setItem(foodStorageKey, JSON.stringify(foodHistory));
+    }
     let foodDateKey = dateKey(new Date());
     let foodDatabasePromise;
     let foodRenderSequence = 0;
@@ -726,6 +762,7 @@
     let todayKey = dateKey(new Date());
     let selectedDate = todayKey;
     let goalsReturnTo = 'home';
+    let foodReturnTo = 'home';
     let settingsReturnTo = 'home';
     let currentView = 'home';
     let calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
@@ -900,6 +937,8 @@
     function renderGoalsView() {
       const goals = goalsFor(selectedDate);
       const isToday = selectedDate === todayKey;
+      const historicalFood = document.querySelector('#history-food');
+      historicalFood.hidden = goalsReturnTo !== 'calendar';
       document.querySelector('#goal-rows').hidden = goals.length === 0;
       document.querySelector('#goals-date-label').textContent = isToday ? 'HOY' : formatDate(selectedDate);
       document.querySelector('#goals-back-label').textContent = goalsReturnTo === 'calendar' ? 'Volver al calendario' : 'Volver a Hoy';
@@ -913,6 +952,7 @@
       document.querySelector('#limit-note').hidden = !isToday || goals.length < 3;
       renderGoalRows(goals, isToday);
       updateWater(goals);
+      if (!historicalFood.hidden) renderHistoricalFood(selectedDate);
     }
 
     function renderCalendar() {
@@ -939,6 +979,7 @@
         const day = new Date(year, month, number);
         const key = dateKey(day);
         const entries = goalsFor(key);
+        const food = foodSummaryFor(key);
         const isToday = key === today;
         const isFuture = key > today;
         const button = document.createElement('button');
@@ -947,15 +988,16 @@
         button.disabled = isFuture;
         if (isToday) button.setAttribute('aria-current', 'date');
         const completed = entries.filter((goal) => goal.completed).length;
-        const description = entries.length
-          ? `${entries.length} objetivo${entries.length === 1 ? '' : 's'}, ${completed} cumplido${completed === 1 ? '' : 's'}`
-          : 'sin objetivos guardados';
+        const descriptionParts = [];
+        if (entries.length) descriptionParts.push(`${entries.length} objetivo${entries.length === 1 ? '' : 's'}, ${completed} cumplido${completed === 1 ? '' : 's'}`);
+        if (food.meals.length) descriptionParts.push(`${food.meals.length} comida${food.meals.length === 1 ? '' : 's'}, ${food.total.toLocaleString('es-ES')} kcal`);
+        const description = descriptionParts.join('; ') || 'sin registros guardados';
         button.setAttribute('aria-label', `${formatDate(key)}, ${description}${isFuture ? ', fecha futura' : ''}`);
         const numberLabel = document.createElement('span');
         numberLabel.className = 'day-number';
         numberLabel.textContent = String(number);
         const indicator = document.createElement('span');
-        indicator.className = `calendar-indicator${entries.length ? ' has-goals' : ''}`;
+        indicator.className = `calendar-indicator${entries.length || food.meals.length ? ' has-goals' : ''}`;
         indicator.setAttribute('aria-hidden', 'true');
         button.append(numberLabel, indicator);
         button.addEventListener('click', () => {
@@ -1054,12 +1096,102 @@
       };
     }
 
+    function calorieTargetFor(key) {
+      const dayTarget = foodDay(key).calorieTarget;
+      if (Number.isFinite(Number(dayTarget)) && Number(dayTarget) > 0) return Number(dayTarget);
+      return key === todayKey ? Number(localStorage.getItem(calorieTargetKey)) || 0 : 0;
+    }
+
+    function foodSummaryFor(key) {
+      const savedMeals = meals.map((mealInfo) => ({
+        ...mealInfo,
+        ...foodMeal(key, mealInfo.id)
+      })).filter((meal) => meal.photos.length || meal.analysis || meal.drinkCalories > 0);
+      const total = savedMeals.reduce((sum, meal) => sum + (Number(meal.analysis?.totalCalories) || 0) + meal.drinkCalories, 0);
+      return { meals: savedMeals, total, target: calorieTargetFor(key) };
+    }
+
     function saveFoodMeal(key, mealId, meal) {
       const day = foodHistory[key] || { meals: {} };
       day.meals ||= {};
+      if (key === todayKey && !Number.isFinite(Number(day.calorieTarget)) && Number(localStorage.getItem(calorieTargetKey)) > 0) {
+        day.calorieTarget = Number(localStorage.getItem(calorieTargetKey));
+      }
       day.meals[mealId] = meal;
       foodHistory[key] = day;
       localStorage.setItem(foodStorageKey, JSON.stringify(foodHistory));
+    }
+
+    function renderHistoricalFood(key) {
+      const summary = foodSummaryFor(key);
+      document.querySelector('#history-food-total').textContent = `${summary.total.toLocaleString('es-ES')} kcal`;
+      document.querySelector('#history-food-target').textContent = summary.target
+        ? `${summary.target.toLocaleString('es-ES')} kcal`
+        : 'Sin definir';
+      const difference = document.querySelector('#history-food-difference');
+      if (!summary.target) {
+        difference.className = 'calorie-difference neutral';
+        difference.textContent = 'Sin objetivo de calorías guardado.';
+      } else if (summary.total > summary.target) {
+        difference.className = 'calorie-difference over';
+        difference.textContent = `Por encima del objetivo: +${(summary.total - summary.target).toLocaleString('es-ES')} kcal`;
+      } else if (summary.total < summary.target) {
+        difference.className = 'calorie-difference under';
+        difference.textContent = `Por debajo del objetivo: ${(summary.target - summary.total).toLocaleString('es-ES')} kcal`;
+      } else {
+        difference.className = 'calorie-difference neutral';
+        difference.textContent = 'Has llegado exactamente a tu objetivo.';
+      }
+
+      const list = document.querySelector('#history-food-meals');
+      list.replaceChildren();
+      document.querySelector('#history-food-empty').hidden = summary.meals.length > 0;
+      for (const meal of summary.meals) {
+        const article = document.createElement('article');
+        article.className = 'card history-food-meal';
+        const heading = document.createElement('div');
+        heading.className = 'history-food-meal-heading';
+        const title = document.createElement('strong');
+        title.textContent = meal.label;
+        const mealCalories = (Number(meal.analysis?.totalCalories) || 0) + meal.drinkCalories;
+        const amount = document.createElement('span');
+        amount.textContent = `${mealCalories.toLocaleString('es-ES')} kcal`;
+        heading.append(title, amount);
+        article.append(heading);
+
+        if (meal.analysis) {
+          const description = document.createElement('p');
+          description.className = 'history-food-description';
+          description.textContent = `Food info · ${meal.analysis.totalCalories.toLocaleString('es-ES')} kcal estimadas`;
+          article.append(description);
+          if (Array.isArray(meal.analysis.ingredients) && meal.analysis.ingredients.length) {
+            const ingredients = document.createElement('ul');
+            ingredients.className = 'history-food-ingredients';
+            for (const ingredient of meal.analysis.ingredients) {
+              const row = document.createElement('li');
+              const detail = document.createElement('span');
+              detail.textContent = `${ingredient.name} · ${ingredient.quantity}`;
+              const calories = document.createElement('strong');
+              calories.textContent = `${ingredient.calories.toLocaleString('es-ES')} kcal`;
+              row.append(detail, calories);
+              ingredients.append(row);
+            }
+            article.append(ingredients);
+          }
+        } else if (meal.photos.length) {
+          const pending = document.createElement('p');
+          pending.className = 'history-food-description';
+          pending.textContent = `${meal.photos.length} foto${meal.photos.length === 1 ? '' : 's'} guardada${meal.photos.length === 1 ? '' : 's'} · Food info pendiente`;
+          article.append(pending);
+        }
+        if (meal.drinkCalories) {
+          const drink = document.createElement('p');
+          drink.className = 'history-food-description';
+          drink.textContent = `Bebidas: ${meal.drinkCalories.toLocaleString('es-ES')} kcal`;
+          article.append(drink);
+        }
+        list.append(article);
+      }
     }
 
     function removeFoodPreviews() {
@@ -1076,11 +1208,7 @@
     }
 
     function renderFoodBalance() {
-      const target = Number(localStorage.getItem(calorieTargetKey)) || 0;
-      const mealsTotal = meals.reduce((sum, mealInfo) => {
-        const meal = foodMeal(foodDateKey, mealInfo.id);
-        return sum + (Number(meal.analysis?.totalCalories) || 0) + meal.drinkCalories;
-      }, 0);
+      const { target, total: mealsTotal } = foodSummaryFor(foodDateKey);
       document.querySelector('#food-total').textContent = `${mealsTotal.toLocaleString('es-ES')} kcal`;
       document.querySelector('#food-target-summary').textContent = target ? `${target.toLocaleString('es-ES')} kcal` : 'Sin definir';
       const difference = document.querySelector('#food-difference');
@@ -1134,8 +1262,9 @@
       const dateInput = document.querySelector('#food-date');
       dateInput.value = renderDateKey;
       dateInput.max = todayKey;
+      document.querySelector('#food-back-label').textContent = foodReturnTo === 'goals' ? 'Volver a este día' : 'Volver a Hoy';
       document.querySelector('#food-balance-date').textContent = renderDateKey === todayKey ? 'Hoy' : formatDate(renderDateKey);
-      document.querySelector('#food-target-input').value = localStorage.getItem(calorieTargetKey) || '';
+      document.querySelector('#food-target-input').value = calorieTargetFor(renderDateKey) || '';
       document.querySelector('#food-endpoint-input').value = localStorage.getItem(foodEndpointKey) || '';
       document.querySelector('#food-access-token-input').value = localStorage.getItem(foodAccessTokenKey) || '';
       document.querySelector('#food-next-day').disabled = renderDateKey >= todayKey;
@@ -1441,9 +1570,15 @@
     document.querySelector('#next-month').addEventListener('click', () => changeCalendarMonth(1));
     document.querySelector('#open-food').addEventListener('click', () => {
       foodDateKey = todayKey;
+      foodReturnTo = 'home';
       setView('food');
     });
-    document.querySelector('#food-back').addEventListener('click', () => setView('home'));
+    document.querySelector('#food-back').addEventListener('click', () => setView(foodReturnTo));
+    document.querySelector('#open-selected-day-food').addEventListener('click', () => {
+      foodDateKey = selectedDate;
+      foodReturnTo = 'goals';
+      setView('food');
+    });
     document.querySelector('#food-previous-day').addEventListener('click', () => moveFoodDate(-1));
     document.querySelector('#food-next-day').addEventListener('click', () => moveFoodDate(1));
     document.querySelector('#food-date').addEventListener('change', (event) => {
@@ -1463,8 +1598,15 @@
         document.querySelector('#food-target-status').textContent = 'Introduce un objetivo entero entre 1 y 20.000 kcal.';
         return;
       }
-      if (input.value) localStorage.setItem(calorieTargetKey, String(target));
-      else localStorage.removeItem(calorieTargetKey);
+      if (foodDateKey === todayKey) {
+        if (input.value) localStorage.setItem(calorieTargetKey, String(target));
+        else localStorage.removeItem(calorieTargetKey);
+      }
+      const day = foodHistory[foodDateKey] || { meals: {} };
+      if (input.value) day.calorieTarget = target;
+      else delete day.calorieTarget;
+      foodHistory[foodDateKey] = day;
+      localStorage.setItem(foodStorageKey, JSON.stringify(foodHistory));
       document.querySelector('#food-target-status').textContent = input.value
         ? 'Objetivo diario guardado en este navegador.'
         : 'Se ha eliminado el objetivo diario.';
