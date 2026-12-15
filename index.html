@@ -296,6 +296,7 @@
     }
     .limit-note { margin-top: 13px; background: transparent; color: var(--muted); text-align: center; }
     .save-note { margin: 12px 3px 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .save-note.error { color: #b42318; }
 
     .calendar-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .calendar-controls h2 { margin: 0; font-size: 18px; text-transform: capitalize; }
@@ -376,6 +377,124 @@
     .palette-copy span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
     .selected-mark { color: var(--accent); font-size: 18px; font-weight: 800; opacity: 0; }
     .palette-option input:checked + label .selected-mark { opacity: 1; }
+    .food-card { align-items: flex-start; }
+    .food-icon {
+      display: grid;
+      flex: 0 0 54px;
+      width: 54px;
+      height: 54px;
+      place-items: center;
+      border-radius: 18px;
+      background: var(--tint);
+      font-size: 26px;
+    }
+    .date-picker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .date-picker-row input {
+      min-width: 0;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .date-picker-row .back-button { min-width: 42px; padding: 0; font-size: 20px; }
+    .calorie-balance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .calorie-stat { padding: 14px; border-radius: 16px; background: var(--page); }
+    .calorie-stat span { display: block; color: var(--muted); font-size: 12px; }
+    .calorie-stat strong { display: block; margin-top: 6px; font-size: 21px; }
+    .calorie-difference { margin-top: 12px; padding: 13px 15px; border-radius: 14px; background: var(--tint); font-size: 14px; }
+    .calorie-difference strong { font-weight: 780; }
+    .calorie-difference.over { background: #fff0ef; color: #b42318; }
+    .calorie-difference.under { background: #eaf6ed; color: #237a3b; }
+    .calorie-difference.neutral { background: var(--page); color: var(--muted); }
+    .target-form { display: flex; align-items: center; gap: 10px; }
+    .target-form label { flex: 1; min-width: 0; font-size: 14px; font-weight: 650; }
+    .target-form input {
+      width: 118px;
+      min-height: 44px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .meal-card { padding: 16px; }
+    .meal-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .meal-heading h2 { margin: 0; font-size: 17px; }
+    .meal-total { color: var(--muted); font-size: 12px; font-weight: 650; }
+    .photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 13px; }
+    .photo-slot {
+      position: relative;
+      display: grid;
+      min-height: 128px;
+      overflow: hidden;
+      place-items: center;
+      border: 1px dashed #cdd8d0;
+      border-radius: 15px;
+      background: var(--page);
+      color: var(--muted);
+      text-align: center;
+    }
+    .photo-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .photo-slot .photo-placeholder { padding: 8px; font-size: 12px; line-height: 1.4; }
+    .photo-slot .photo-placeholder strong { display: block; margin-bottom: 5px; font-size: 20px; }
+    .remove-photo {
+      position: absolute;
+      z-index: 1;
+      top: 6px;
+      right: 6px;
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: rgb(20 30 25 / 75%);
+      color: #fff;
+      font-size: 21px;
+      cursor: pointer;
+    }
+    .photo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+    .secondary-button, .food-info-button {
+      min-height: 42px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--accent-strong);
+      font-size: 13px;
+      font-weight: 680;
+      cursor: pointer;
+    }
+    .secondary-button:disabled, .food-info-button:disabled { opacity: .48; cursor: default; }
+    .food-info-button { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .meal-status { min-height: 18px; margin: 9px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .meal-status.error { color: #b42318; }
+    .meal-status.success { color: var(--accent-strong); }
+    .meal-results { margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--page); }
+    .meal-results[hidden] { display: none; }
+    .meal-results h3 { margin: 0 0 8px; font-size: 13px; }
+    .ingredient-line { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+    .ingredient-line:last-child { border-bottom: 0; }
+    .ingredient-line span:first-child { min-width: 0; }
+    .ingredient-line strong { flex: 0 0 auto; }
+    .meal-total-line { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 750; }
+    .drink-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; color: var(--muted); font-size: 12px; }
+    .drink-row input { width: 98px; min-height: 38px; padding: 0 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
+    .ai-warning, .ai-setup-note { padding: 13px 15px; border-radius: 15px; background: var(--tint); color: var(--accent-strong); font-size: 12px; line-height: 1.5; }
+    .ai-warning { margin: 12px 0; }
+    .ai-setup-note { margin-top: 12px; }
+    .ai-setup-note a { color: inherit; font-weight: 700; }
+    .ai-endpoint-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 11px; }
+    .ai-endpoint-form input { min-width: 0; min-height: 42px; padding: 0 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--text); }
+    .ai-endpoint-form #food-endpoint-input { grid-column: 1 / -1; }
+    .ai-endpoint-form button { min-height: 42px; padding: 0 12px; border: 0; border-radius: 11px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; }
+    .food-empty { color: var(--muted); font-size: 13px; line-height: 1.45; }
     @media (max-width: 390px) {
       .daily-goals-card, .calendar-card { gap: 10px; padding: 14px; }
       .status-icon, .calendar-icon { flex-basis: 48px; width: 48px; height: 48px; }
@@ -384,6 +503,8 @@
       .water-card { gap: 10px; }
       .water-glass { margin-right: 3px; }
       .card { padding: 15px; }
+      .photo-slot { min-height: 112px; }
+      .target-form input { width: 102px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -425,6 +546,16 @@
             <span class="card-eyebrow">Historial diario</span>
             <strong>Ver calendario</strong>
             <span>Revisa tus objetivos y cómo te fue cada día.</span>
+          </span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </button>
+        <div class="section-heading"><h2>Alimentación</h2></div>
+        <button class="calendar-card food-card" id="open-food" type="button">
+          <span class="food-icon" aria-hidden="true">🥗</span>
+          <span class="card-copy">
+            <span class="card-eyebrow">Comidas y calorías</span>
+            <strong>Registrar alimentación</strong>
+            <span>Guarda fotos y consulta una estimación nutricional.</span>
           </span>
           <span class="chevron" aria-hidden="true">›</span>
         </button>
@@ -482,6 +613,47 @@
         </div>
       </section>
 
+      <section class="view" id="food-view" aria-labelledby="food-title" hidden>
+        <button class="back-button view-back" id="food-back" type="button"><span aria-hidden="true">←</span>Volver a Hoy</button>
+        <p class="date-label">ALIMENTACIÓN</p>
+        <h1 id="food-title">Mis comidas</h1>
+        <p class="subtitle">Registra las comidas, añade fotos y revisa una estimación de calorías.</p>
+        <div class="card date-picker-row">
+          <button class="back-button" id="food-previous-day" type="button" aria-label="Día anterior">‹</button>
+          <input id="food-date" type="date" aria-label="Día de alimentación">
+          <button class="back-button" id="food-next-day" type="button" aria-label="Día siguiente">›</button>
+        </div>
+        <div class="section-heading"><h2>Balance del día</h2><span id="food-balance-date"></span></div>
+        <div class="card">
+          <div class="calorie-balance">
+            <div class="calorie-stat"><span>Consumidas, comidas y bebidas</span><strong id="food-total">0 kcal</strong></div>
+            <div class="calorie-stat"><span>Objetivo diario</span><strong id="food-target-summary">Sin definir</strong></div>
+          </div>
+          <div class="calorie-difference neutral" id="food-difference" aria-live="polite">Define tu objetivo diario para ver la diferencia.</div>
+        </div>
+        <div class="section-heading"><h2>Objetivo personal</h2></div>
+        <form class="card target-form" id="food-target-form">
+          <label for="food-target-input">Calorías al día</label>
+          <input id="food-target-input" type="number" min="1" max="20000" step="1" inputmode="numeric" placeholder="p. ej. 2000">
+          <button class="secondary-button" type="submit">Guardar</button>
+        </form>
+        <p class="save-note" id="food-target-status" role="status">Puedes actualizar el objetivo cuando quieras.</p>
+        <p class="ai-warning">Al pulsar Food info, las dos fotos se envían a Google Gemini a través de tu Worker. Las calorías y cantidades son aproximadas, no un diagnóstico ni consejo médico; revísalas antes de usarlas.</p>
+        <div id="meal-list"></div>
+        <details class="ai-setup-note">
+          <summary><strong>Configurar Food info (IA)</strong></summary>
+          <p>Recomendación: Gemini Flash mediante un Worker de Cloudflare (su nivel gratuito tiene límites). La clave de Google se guarda como secreto en el servidor y nunca en esta página pública. No actives facturación de Google si quieres limitarte al nivel gratuito.</p>
+          <p>Primero hay que crear una clave en <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer">Google AI Studio</a> y desplegar el archivo <code>workers/food-info.js</code> como Worker. Consulta los pasos de <code>README.md</code>. La cuota gratuita y los modelos disponibles dependen de Google y pueden cambiar.</p>
+          <form class="ai-endpoint-form" id="food-endpoint-form">
+            <input id="food-endpoint-input" type="url" inputmode="url" placeholder="https://tu-worker.workers.dev" aria-label="URL de tu Worker" autocomplete="url">
+            <input id="food-access-token-input" type="password" placeholder="Token de acceso" aria-label="Token de acceso de tu Worker" autocomplete="off">
+            <button type="submit">Guardar conexión</button>
+          </form>
+          <p class="save-note" id="food-endpoint-status" role="status">No guardes la clave de Google aquí; solo la URL pública del Worker.</p>
+        </details>
+        <p class="footer-note">Las fotos y registros se guardan en este navegador y no se sincronizan con otros dispositivos.</p>
+      </section>
+
       <section class="view" id="settings-view" aria-labelledby="settings-title" hidden>
         <button class="back-button view-back" id="settings-back" type="button"><span aria-hidden="true">←</span><span id="settings-back-label">Volver a Hoy</span></button>
         <h1 class="settings-title" id="settings-title" tabindex="-1">Ajustes</h1>
@@ -522,16 +694,35 @@
       sunset: '#fbf5f0'
     };
     const goalStorageKey = 'fonnyapp-daily-goals-v1';
+    const foodStorageKey = 'fonnyapp-food-log-v1';
+    const calorieTargetKey = 'fonnyapp-calorie-target-v1';
+    const foodEndpointKey = 'fonnyapp-food-endpoint-v1';
+    const foodAccessTokenKey = 'fonnyapp-food-access-token-v1';
+    const foodDatabaseName = 'fonnyapp-food-photos';
+    const meals = [
+      { id: 'breakfast', label: 'Desayuno' },
+      { id: 'midmorning', label: 'Almuerzo' },
+      { id: 'lunch', label: 'Comida' },
+      { id: 'snack', label: 'Merienda' },
+      { id: 'dinner', label: 'Cena' }
+    ];
     const themeInputs = document.querySelectorAll('input[name="theme"]');
     const views = {
       home: document.querySelector('#home-view'),
       goals: document.querySelector('#goals-view'),
       calendar: document.querySelector('#calendar-view'),
+      food: document.querySelector('#food-view'),
       settings: document.querySelector('#settings-view')
     };
     const themeStatus = document.querySelector('#theme-status');
     const storedGoals = JSON.parse(localStorage.getItem(goalStorageKey) || '{}');
     const goalHistory = storedGoals && typeof storedGoals === 'object' && !Array.isArray(storedGoals) ? storedGoals : {};
+    const storedFood = JSON.parse(localStorage.getItem(foodStorageKey) || '{}');
+    const foodHistory = storedFood && typeof storedFood === 'object' && !Array.isArray(storedFood) ? storedFood : {};
+    let foodDateKey = dateKey(new Date());
+    let foodDatabasePromise;
+    let foodRenderSequence = 0;
+    const activePhotoUrls = new Set();
     let todayKey = dateKey(new Date());
     let selectedDate = todayKey;
     let goalsReturnTo = 'home';
@@ -576,6 +767,7 @@
       }
       if (name === 'goals') renderGoalsView();
       if (name === 'calendar') renderCalendar();
+      if (name === 'food') refreshFoodView();
       if (name === 'settings') document.querySelector('#settings-title').focus();
     }
 
@@ -775,6 +967,444 @@
       }
     }
 
+    function openFoodDatabase() {
+      if (!window.indexedDB) return Promise.reject(new Error('Este navegador no permite guardar fotos localmente.'));
+      if (foodDatabasePromise) return foodDatabasePromise;
+      foodDatabasePromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open(foodDatabaseName, 1);
+        request.onupgradeneeded = () => {
+          if (!request.result.objectStoreNames.contains('photos')) {
+            request.result.createObjectStore('photos', { keyPath: 'id' });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(new Error('No se pudo abrir el almacenamiento de fotos.'));
+      });
+      return foodDatabasePromise;
+    }
+
+    async function storeFoodPhoto(id, blob) {
+      const database = await openFoodDatabase();
+      await new Promise((resolve, reject) => {
+        const transaction = database.transaction('photos', 'readwrite');
+        transaction.objectStore('photos').put({ id, blob });
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(new Error('No se pudo guardar la foto.'));
+        transaction.onabort = () => reject(new Error('Se canceló el guardado de la foto.'));
+      });
+    }
+
+    async function readFoodPhoto(id) {
+      const database = await openFoodDatabase();
+      return new Promise((resolve, reject) => {
+        const request = database.transaction('photos', 'readonly').objectStore('photos').get(id);
+        request.onsuccess = () => resolve(request.result?.blob || null);
+        request.onerror = () => reject(new Error('No se pudo leer una foto guardada.'));
+      });
+    }
+
+    async function deleteFoodPhoto(id) {
+      const database = await openFoodDatabase();
+      await new Promise((resolve, reject) => {
+        const transaction = database.transaction('photos', 'readwrite');
+        transaction.objectStore('photos').delete(id);
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(new Error('No se pudo borrar la foto.'));
+        transaction.onabort = () => reject(new Error('Se canceló el borrado de la foto.'));
+      });
+    }
+
+    async function prepareFoodPhoto(file) {
+      if (!file.type.startsWith('image/')) throw new Error('Elige un archivo de imagen.');
+      if (typeof createImageBitmap !== 'function') {
+        return { blob: file, mimeType: file.type };
+      }
+      let image;
+      try {
+        image = await createImageBitmap(file);
+        const scale = Math.min(1, 1500 / Math.max(image.width, image.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise((resolve, reject) => {
+          canvas.toBlob((result) => result ? resolve(result) : reject(new Error('No se pudo preparar la foto.')), 'image/jpeg', 0.82);
+        });
+        return { blob, mimeType: 'image/jpeg' };
+      } catch {
+        if (['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+          return { blob: file, mimeType: file.type };
+        }
+        throw new Error('No se pudo leer esta foto. Prueba a elegir otra imagen.');
+      } finally {
+        image?.close();
+      }
+    }
+
+    function foodDay(key = foodDateKey) {
+      return foodHistory[key] || { meals: {} };
+    }
+
+    function foodMeal(key, mealId) {
+      const meal = foodDay(key).meals?.[mealId];
+      return {
+        photos: Array.isArray(meal?.photos) ? meal.photos : [],
+        analysis: meal?.analysis || null,
+        drinkCalories: Number.isFinite(Number(meal?.drinkCalories)) ? Number(meal.drinkCalories) : 0
+      };
+    }
+
+    function saveFoodMeal(key, mealId, meal) {
+      const day = foodHistory[key] || { meals: {} };
+      day.meals ||= {};
+      day.meals[mealId] = meal;
+      foodHistory[key] = day;
+      localStorage.setItem(foodStorageKey, JSON.stringify(foodHistory));
+    }
+
+    function removeFoodPreviews() {
+      for (const url of activePhotoUrls) URL.revokeObjectURL(url);
+      activePhotoUrls.clear();
+    }
+
+    function refreshFoodView() {
+      renderFoodView().catch((error) => {
+        const list = document.querySelector('#meal-list');
+        list.textContent = `No se pudieron cargar las comidas: ${error.message || 'error de almacenamiento'}`;
+        list.className = 'card food-empty';
+      });
+    }
+
+    function renderFoodBalance() {
+      const target = Number(localStorage.getItem(calorieTargetKey)) || 0;
+      const mealsTotal = meals.reduce((sum, mealInfo) => {
+        const meal = foodMeal(foodDateKey, mealInfo.id);
+        return sum + (Number(meal.analysis?.totalCalories) || 0) + meal.drinkCalories;
+      }, 0);
+      document.querySelector('#food-total').textContent = `${mealsTotal.toLocaleString('es-ES')} kcal`;
+      document.querySelector('#food-target-summary').textContent = target ? `${target.toLocaleString('es-ES')} kcal` : 'Sin definir';
+      const difference = document.querySelector('#food-difference');
+      if (!target) {
+        difference.className = 'calorie-difference neutral';
+        difference.textContent = 'Define tu objetivo diario para ver la diferencia.';
+      } else if (mealsTotal > target) {
+        difference.className = 'calorie-difference over';
+        difference.innerHTML = `Por encima del objetivo: <strong>+${(mealsTotal - target).toLocaleString('es-ES')} kcal</strong>`;
+      } else if (mealsTotal < target) {
+        difference.className = 'calorie-difference under';
+        difference.innerHTML = `Por debajo del objetivo: <strong>${(target - mealsTotal).toLocaleString('es-ES')} kcal</strong>`;
+      } else {
+        difference.className = 'calorie-difference neutral';
+        difference.textContent = 'Has llegado exactamente a tu objetivo.';
+      }
+    }
+
+    function renderFoodAnalysis(container, analysis) {
+      if (!analysis) return;
+      const results = document.createElement('div');
+      results.className = 'meal-results';
+      const heading = document.createElement('h3');
+      heading.textContent = 'Estimación de ingredientes';
+      results.append(heading);
+      for (const ingredient of analysis.ingredients) {
+        const line = document.createElement('div');
+        line.className = 'ingredient-line';
+        const name = document.createElement('span');
+        name.textContent = `${ingredient.name} · ${ingredient.quantity}`;
+        const calories = document.createElement('strong');
+        calories.textContent = `${ingredient.calories} kcal`;
+        line.append(name, calories);
+        results.append(line);
+      }
+      const total = document.createElement('div');
+      total.className = 'meal-total-line';
+      const label = document.createElement('span');
+      label.textContent = 'Total de la comida';
+      const amount = document.createElement('span');
+      amount.textContent = `${analysis.totalCalories} kcal`;
+      total.append(label, amount);
+      results.append(total);
+      container.append(results);
+    }
+
+    async function renderFoodView() {
+      const sequence = ++foodRenderSequence;
+      const renderDateKey = foodDateKey;
+      removeFoodPreviews();
+      const dateInput = document.querySelector('#food-date');
+      dateInput.value = renderDateKey;
+      dateInput.max = todayKey;
+      document.querySelector('#food-balance-date').textContent = renderDateKey === todayKey ? 'Hoy' : formatDate(renderDateKey);
+      document.querySelector('#food-target-input').value = localStorage.getItem(calorieTargetKey) || '';
+      document.querySelector('#food-endpoint-input').value = localStorage.getItem(foodEndpointKey) || '';
+      document.querySelector('#food-access-token-input').value = localStorage.getItem(foodAccessTokenKey) || '';
+      document.querySelector('#food-next-day').disabled = renderDateKey >= todayKey;
+      const list = document.querySelector('#meal-list');
+      list.replaceChildren();
+
+      for (const mealInfo of meals) {
+        const meal = foodMeal(renderDateKey, mealInfo.id);
+        const card = document.createElement('article');
+        card.className = 'card meal-card';
+        card.dataset.meal = mealInfo.id;
+
+        const heading = document.createElement('div');
+        heading.className = 'meal-heading';
+        const title = document.createElement('h2');
+        title.textContent = mealInfo.label;
+        const mealTotal = document.createElement('span');
+        mealTotal.className = 'meal-total';
+        mealTotal.textContent = `${((Number(meal.analysis?.totalCalories) || 0) + meal.drinkCalories).toLocaleString('es-ES')} kcal`;
+        heading.append(title, mealTotal);
+        card.append(heading);
+
+        const photoGrid = document.createElement('div');
+        photoGrid.className = 'photo-grid';
+        for (let index = 0; index < 2; index += 1) {
+          const slot = document.createElement('div');
+          slot.className = 'photo-slot';
+          const photo = meal.photos[index];
+          if (photo) {
+            const blob = await readFoodPhoto(photo.id);
+            if (sequence !== foodRenderSequence) return;
+            if (blob) {
+              const url = URL.createObjectURL(blob);
+              activePhotoUrls.add(url);
+              const image = document.createElement('img');
+              image.src = url;
+              image.alt = `Foto ${index + 1} de ${mealInfo.label.toLowerCase()}`;
+              slot.append(image);
+              const remove = document.createElement('button');
+              remove.className = 'remove-photo';
+              remove.type = 'button';
+              remove.textContent = '×';
+              remove.setAttribute('aria-label', `Borrar foto ${index + 1} de ${mealInfo.label.toLowerCase()}`);
+              remove.addEventListener('click', async () => {
+                const status = card.querySelector('.meal-status');
+                try {
+                  await deleteFoodPhoto(photo.id);
+                  const current = foodMeal(renderDateKey, mealInfo.id);
+                  current.photos = current.photos.filter((item) => item.id !== photo.id);
+                  current.analysis = null;
+                  saveFoodMeal(renderDateKey, mealInfo.id, current);
+                  if (foodDateKey === renderDateKey) await renderFoodView();
+                } catch (error) {
+                  status.textContent = error.message;
+                  status.className = 'meal-status error';
+                }
+              });
+              slot.append(remove);
+            } else {
+              const missing = document.createElement('span');
+              missing.className = 'photo-placeholder';
+              missing.textContent = 'Foto no disponible en este dispositivo';
+              slot.append(missing);
+            }
+          } else {
+            const placeholder = document.createElement('span');
+            placeholder.className = 'photo-placeholder';
+            const icon = document.createElement('strong');
+            icon.textContent = index === 0 ? '＋' : '＋';
+            const caption = document.createElement('span');
+            caption.textContent = `Foto ${index + 1}`;
+            placeholder.append(icon, caption);
+            slot.append(placeholder);
+          }
+          photoGrid.append(slot);
+        }
+        card.append(photoGrid);
+
+        const actions = document.createElement('div');
+        actions.className = 'photo-actions';
+        for (const source of ['camera', 'gallery']) {
+          const input = document.createElement('input');
+          input.type = 'file';
+          input.accept = 'image/*';
+          input.multiple = false;
+          input.hidden = true;
+          input.setAttribute('aria-label', `${source === 'camera' ? 'Hacer una foto' : 'Elegir de la galería'} para ${mealInfo.label.toLowerCase()}`);
+          if (source === 'camera') input.capture = 'environment';
+          const button = document.createElement('button');
+          button.className = 'secondary-button';
+          button.type = 'button';
+          button.dataset.addPhoto = source;
+          button.textContent = meal.photos.length >= 2
+            ? '2 fotos añadidas'
+            : source === 'camera' ? 'Hacer foto' : 'Elegir de galería';
+          button.disabled = meal.photos.length >= 2;
+          button.addEventListener('click', () => input.click());
+          input.addEventListener('change', async () => {
+            const status = card.querySelector('.meal-status');
+            const files = [...input.files];
+            input.value = '';
+            const remaining = 2 - meal.photos.length;
+            try {
+              for (const file of files.slice(0, remaining)) {
+                status.textContent = 'Preparando y guardando la foto…';
+                status.className = 'meal-status';
+                const prepared = await prepareFoodPhoto(file);
+                const id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+                await storeFoodPhoto(id, prepared.blob);
+                meal.photos.push({ id, mimeType: prepared.mimeType, name: file.name });
+                meal.analysis = null;
+                saveFoodMeal(renderDateKey, mealInfo.id, meal);
+              }
+              if (files.length > remaining) {
+                status.textContent = 'Cada comida admite un máximo de 2 fotos.';
+              }
+              await renderFoodView();
+            } catch (error) {
+              status.textContent = error.message || 'No se pudo guardar la foto.';
+              status.className = 'meal-status error';
+            }
+          });
+          actions.append(button, input);
+        }
+        const analyze = document.createElement('button');
+        analyze.className = 'food-info-button';
+        analyze.type = 'button';
+        analyze.textContent = 'Food info';
+        analyze.disabled = meal.photos.length !== 2;
+        analyze.title = meal.photos.length !== 2 ? 'Añade exactamente 2 fotos para consultar Food info.' : '';
+        analyze.addEventListener('click', () => requestFoodAnalysis(renderDateKey, mealInfo.id, card, analyze));
+        actions.append(analyze);
+        card.append(actions);
+
+        const drinkRow = document.createElement('label');
+        drinkRow.className = 'drink-row';
+        const drinkLabel = document.createElement('span');
+        drinkLabel.textContent = 'Bebidas adicionales (kcal)';
+        const drinkInput = document.createElement('input');
+        drinkInput.type = 'number';
+        drinkInput.min = '0';
+        drinkInput.max = '20000';
+        drinkInput.step = '1';
+        drinkInput.inputMode = 'numeric';
+        drinkInput.value = String(meal.drinkCalories);
+        drinkInput.setAttribute('aria-label', `Calorías de bebidas adicionales en ${mealInfo.label.toLowerCase()}`);
+        drinkInput.addEventListener('change', () => {
+          const calories = Number(drinkInput.value);
+          if (!Number.isInteger(calories) || calories < 0 || calories > 20000) {
+            drinkInput.value = String(meal.drinkCalories);
+            card.querySelector('.meal-status').textContent = 'Introduce entre 0 y 20.000 kcal.';
+            card.querySelector('.meal-status').className = 'meal-status error';
+            return;
+          }
+          meal.drinkCalories = calories;
+          saveFoodMeal(renderDateKey, mealInfo.id, meal);
+          renderFoodBalance();
+          mealTotal.textContent = `${((Number(meal.analysis?.totalCalories) || 0) + calories).toLocaleString('es-ES')} kcal`;
+        });
+        drinkRow.append(drinkLabel, drinkInput);
+        card.append(drinkRow);
+
+        const status = document.createElement('p');
+        status.className = 'meal-status';
+        status.setAttribute('role', 'status');
+        status.textContent = meal.analysis
+          ? 'Estimación guardada. Si cambias una foto, tendrás que volver a consultar.'
+          : meal.photos.length === 2
+            ? 'Fotos listas. Pulsa Food info para analizarlas.'
+            : `Añade ${2 - meal.photos.length} foto${meal.photos.length === 1 ? '' : 's'} para habilitar Food info.`;
+        card.append(status);
+        renderFoodAnalysis(card, meal.analysis);
+        list.append(card);
+      }
+      if (sequence !== foodRenderSequence) return;
+      renderFoodBalance();
+    }
+
+    async function fileToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result);
+          resolve(dataUrl.slice(dataUrl.indexOf(',') + 1));
+        };
+        reader.onerror = () => reject(new Error('No se pudo preparar la imagen para enviarla.'));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function validateFoodAnalysis(data) {
+      if (!data || !Array.isArray(data.ingredients) || !Number.isFinite(data.totalCalories)) {
+        throw new Error('La respuesta de IA no tenía el formato esperado. Inténtalo otra vez.');
+      }
+      const ingredients = data.ingredients.map((item) => {
+        if (typeof item.name !== 'string' || typeof item.quantity !== 'string' || !Number.isFinite(item.calories)) {
+          throw new Error('La IA devolvió un ingrediente incompleto. Inténtalo otra vez.');
+        }
+        return {
+          name: item.name.slice(0, 120),
+          quantity: item.quantity.slice(0, 80),
+          calories: Math.max(0, Math.round(item.calories))
+        };
+      });
+      return { ingredients, totalCalories: Math.max(0, Math.round(data.totalCalories)) };
+    }
+
+    async function requestFoodAnalysis(dateKeyForMeal, mealId, card, button) {
+      const mealInfo = meals.find((item) => item.id === mealId);
+      const meal = foodMeal(dateKeyForMeal, mealId);
+      const status = card.querySelector('.meal-status');
+      const endpoint = localStorage.getItem(foodEndpointKey);
+      const accessToken = localStorage.getItem(foodAccessTokenKey);
+      if (meal.photos.length !== 2) {
+        status.textContent = 'Añade exactamente 2 fotos para consultar Food info.';
+        status.className = 'meal-status error';
+        return;
+      }
+      if (!endpoint || !accessToken) {
+        document.querySelector('.ai-setup-note').open = true;
+        document.querySelector('#food-endpoint-status').textContent = 'Guarda primero la URL del Worker y el token de acceso que configuraste en Cloudflare.';
+        document.querySelector('#food-endpoint-status').className = 'save-note error';
+        status.textContent = 'Falta configurar la conexión segura con la IA. Consulta “Configurar Food info (IA)” abajo.';
+        status.className = 'meal-status error';
+        return;
+      }
+      button.disabled = true;
+      button.textContent = 'Analizando…';
+      status.textContent = 'Enviando las dos fotos para estimar ingredientes y calorías…';
+      status.className = 'meal-status';
+      try {
+        const images = await Promise.all(meal.photos.map(async (photo) => {
+          const blob = await readFoodPhoto(photo.id);
+          if (!blob) throw new Error('No se encuentra una de las fotos guardadas. Bórrala y vuelve a añadirla.');
+          return { mimeType: photo.mimeType, data: await fileToBase64(blob) };
+        }));
+        const response = await fetch(`${endpoint}/api/food-info`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${accessToken}`
+          },
+          body: JSON.stringify({ meal: mealInfo.label, images })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || `El servicio respondió con el error ${response.status}.`);
+        meal.analysis = validateFoodAnalysis(payload);
+        saveFoodMeal(dateKeyForMeal, mealId, meal);
+        if (foodDateKey === dateKeyForMeal) await renderFoodView();
+      } catch (error) {
+        status.textContent = error.message || 'No se pudo obtener Food info. Comprueba la conexión e inténtalo de nuevo.';
+        status.className = 'meal-status error';
+      } finally {
+        if (button.isConnected) {
+          button.disabled = false;
+          button.textContent = 'Food info';
+        }
+      }
+    }
+
+    function moveFoodDate(amount) {
+      const date = dateFromKey(foodDateKey);
+      date.setDate(date.getDate() + amount);
+      const nextKey = dateKey(date);
+      if (nextKey > todayKey) return;
+      foodDateKey = nextKey;
+      refreshFoodView();
+    }
+
     function openGoals(date, returnTo) {
       selectedDate = date;
       goalsReturnTo = returnTo;
@@ -789,11 +1419,14 @@
     function refreshForNewDay() {
       const currentDate = dateKey(new Date());
       if (currentDate === todayKey) return;
+      const previousToday = todayKey;
       todayKey = currentDate;
+      if (foodDateKey === previousToday) foodDateKey = currentDate;
       calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
       updateHomeStatus();
       if (currentView === 'goals') renderGoalsView();
       if (currentView === 'calendar') renderCalendar();
+      if (currentView === 'food') refreshFoodView();
     }
 
     document.querySelector('#open-today-goals').addEventListener('click', () => openGoals(todayKey, 'home'));
@@ -806,6 +1439,67 @@
     document.querySelector('#calendar-back').addEventListener('click', () => setView('home'));
     document.querySelector('#previous-month').addEventListener('click', () => changeCalendarMonth(-1));
     document.querySelector('#next-month').addEventListener('click', () => changeCalendarMonth(1));
+    document.querySelector('#open-food').addEventListener('click', () => {
+      foodDateKey = todayKey;
+      setView('food');
+    });
+    document.querySelector('#food-back').addEventListener('click', () => setView('home'));
+    document.querySelector('#food-previous-day').addEventListener('click', () => moveFoodDate(-1));
+    document.querySelector('#food-next-day').addEventListener('click', () => moveFoodDate(1));
+    document.querySelector('#food-date').addEventListener('change', (event) => {
+      const selected = event.currentTarget.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(selected) || selected > todayKey) {
+        event.currentTarget.value = foodDateKey;
+        return;
+      }
+      foodDateKey = selected;
+      refreshFoodView();
+    });
+    document.querySelector('#food-target-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = document.querySelector('#food-target-input');
+      const target = Number(input.value);
+      if (input.value && (!Number.isInteger(target) || target < 1 || target > 20000)) {
+        document.querySelector('#food-target-status').textContent = 'Introduce un objetivo entero entre 1 y 20.000 kcal.';
+        return;
+      }
+      if (input.value) localStorage.setItem(calorieTargetKey, String(target));
+      else localStorage.removeItem(calorieTargetKey);
+      document.querySelector('#food-target-status').textContent = input.value
+        ? 'Objetivo diario guardado en este navegador.'
+        : 'Se ha eliminado el objetivo diario.';
+      renderFoodBalance();
+    });
+    document.querySelector('#food-endpoint-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = document.querySelector('#food-endpoint-input');
+      const tokenInput = document.querySelector('#food-access-token-input');
+      const status = document.querySelector('#food-endpoint-status');
+      let endpoint;
+      try {
+        endpoint = new URL(input.value.trim());
+      } catch {
+        status.textContent = 'Pega la URL base de tu Worker, por ejemplo https://mi-worker.usuario.workers.dev.';
+        status.className = 'save-note error';
+        return;
+      }
+      if (endpoint.protocol !== 'https:' || endpoint.pathname !== '/' || endpoint.search || endpoint.hash) {
+        status.textContent = 'La URL debe empezar por https:// y ser la dirección base del Worker, sin ruta adicional.';
+        status.className = 'save-note error';
+        return;
+      }
+      if (!tokenInput.value.trim()) {
+        status.textContent = 'Introduce también el token de acceso que configuraste como secreto en Cloudflare.';
+        status.className = 'save-note error';
+        return;
+      }
+      const normalizedEndpoint = endpoint.origin;
+      localStorage.setItem(foodEndpointKey, normalizedEndpoint);
+      localStorage.setItem(foodAccessTokenKey, tokenInput.value.trim());
+      input.value = normalizedEndpoint;
+      status.textContent = 'Conexión guardada en este navegador. La clave de Google sigue protegida en Cloudflare.';
+      status.className = 'save-note';
+    });
 
     const newGoalInput = document.querySelector('#new-goal');
     newGoalInput.addEventListener('input', () => newGoalInput.setCustomValidity(''));
