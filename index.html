@@ -17,6 +17,8 @@
       --accent-strong: #3e654e;
       --tint: #e4eee5;
       --line: #e5ebe5;
+      --water-blue: #b9e5fb;
+      --water-green: #bce8c8;
       background: var(--page);
       color: var(--text);
     }
@@ -52,11 +54,12 @@
       min-width: 320px;
       min-height: 100vh;
       margin: 0;
-      padding: 18px 16px 36px;
+      padding: 18px 16px 38px;
       background: var(--page);
       transition: background-color .2s ease;
     }
-    button { font: inherit; }
+    button, input { font: inherit; }
+    button { color: inherit; }
     .app { width: min(100%, 520px); margin: 0 auto; }
     .topbar {
       display: flex;
@@ -77,7 +80,7 @@
       font-size: 17px;
       font-weight: 750;
     }
-    .icon-button, .back-button {
+    .icon-button, .back-button, .month-button {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -90,6 +93,7 @@
       cursor: pointer;
     }
     .icon-button svg { width: 19px; height: 19px; }
+    .back-button { padding: 0 13px; gap: 8px; font-size: 14px; font-weight: 650; }
     .date-label {
       margin: 0 0 8px;
       color: var(--accent-strong);
@@ -108,86 +112,226 @@
       background: var(--surface);
       box-shadow: 0 5px 18px rgb(34 49 40 / 3%);
     }
-    .summary { display: flex; align-items: center; gap: 16px; }
-    .progress-ring {
-      display: grid;
-      flex: 0 0 78px;
-      width: 78px;
-      height: 78px;
-      place-items: center;
-      border-radius: 50%;
-      background: conic-gradient(var(--accent) 0 72%, var(--tint) 72% 100%);
-    }
-    .progress-ring::before {
-      display: grid;
-      width: 62px;
-      height: 62px;
-      place-items: center;
-      border-radius: 50%;
-      background: var(--surface);
-      content: "72%";
-      color: var(--accent-strong);
-      font-size: 17px;
-      font-weight: 760;
-    }
-    .summary-copy strong { display: block; font-size: 16px; }
-    .summary-copy span { display: block; margin-top: 5px; color: var(--muted); font-size: 13px; line-height: 1.4; }
     .section-heading {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
+      gap: 12px;
       margin: 24px 2px 10px;
     }
     .section-heading h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
     .section-heading span { color: var(--muted); font-size: 12px; }
-    .goal-list { overflow: hidden; padding: 0 15px; }
-    .goal {
+    .daily-goals-card, .calendar-card {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 14px;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: 0 5px 18px rgb(34 49 40 / 3%);
+      text-align: left;
+      cursor: pointer;
+      transition: transform .16s ease, border-color .16s ease;
+    }
+    .daily-goals-card:active, .calendar-card:active { transform: scale(.99); }
+    .status-icon, .calendar-icon {
+      display: grid;
+      flex: 0 0 54px;
+      width: 54px;
+      height: 54px;
+      place-items: center;
+      border-radius: 18px;
+      background: var(--tint);
+    }
+    .status-icon svg { width: 34px; height: 34px; }
+    .card-copy { flex: 1; min-width: 0; }
+    .card-eyebrow { display: block; margin-bottom: 4px; color: var(--muted); font-size: 11px; font-weight: 720; letter-spacing: .06em; text-transform: uppercase; }
+    .card-copy strong { display: block; font-size: 15px; }
+    .card-copy span:last-child { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .chevron { color: var(--muted); font-size: 24px; font-weight: 300; }
+    .calendar-icon { color: var(--accent); font-size: 24px; font-weight: 700; }
+    .footer-note { margin: 22px 4px 0; color: var(--muted); text-align: center; font-size: 11px; line-height: 1.5; }
+    .view { display: block; }
+    .view[hidden] { display: none; }
+    .view-back { margin-bottom: 20px; }
+
+    .water-card {
       display: flex;
       align-items: center;
-      gap: 12px;
-      min-height: 59px;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 190px;
+    }
+    .water-copy { max-width: 245px; }
+    .water-copy h2 { margin: 0; font-size: 16px; }
+    .water-copy p { margin: 7px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .water-glass {
+      position: relative;
+      flex: 0 0 91px;
+      width: 91px;
+      height: 132px;
+      margin: 8px 8px 5px 0;
+      overflow: hidden;
+      border-right: 3px solid #b8cbd0;
+      border-bottom: 3px solid #b8cbd0;
+      border-left: 3px solid #b8cbd0;
+      border-radius: 0 0 18px 18px;
+      background: rgb(232 247 251 / 42%);
+    }
+    .water-glass::before {
+      position: absolute;
+      z-index: 2;
+      top: -3px;
+      right: -3px;
+      left: -3px;
+      height: 7px;
+      border: 3px solid #b8cbd0;
+      border-radius: 6px;
+      content: "";
+    }
+    .water-units { position: absolute; inset: 5px 0 2px; }
+    .water-unit {
+      position: absolute;
+      right: 0;
+      left: 0;
+      height: 33.333%;
+      border-top: 1px solid rgb(255 255 255 / 70%);
+      opacity: 0;
+      transition: opacity .32s ease, background-color .32s ease;
+    }
+    .water-unit.filled { opacity: 1; background: var(--water-blue); }
+    .water-unit.completed { background: var(--water-green); }
+    .water-unit:nth-child(1) { bottom: 0; }
+    .water-unit:nth-child(2) { bottom: 33.333%; }
+    .water-unit:nth-child(3) { bottom: 66.666%; }
+    .readonly-note, .empty-note, .limit-note {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--tint);
+      color: var(--accent-strong);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .readonly-note[hidden], .empty-note[hidden], .limit-note[hidden] { display: none; }
+    .goal-rows { padding: 0 14px; }
+    .goal-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 64px;
       border-bottom: 1px solid var(--line);
     }
-    .goal:last-child { border-bottom: 0; }
-    .check {
+    .goal-row:last-child { border-bottom: 0; }
+    .goal-check { position: relative; display: grid; flex: 0 0 25px; width: 25px; height: 25px; place-items: center; cursor: pointer; }
+    .goal-check input { position: absolute; width: 25px; height: 25px; margin: 0; opacity: 0; cursor: pointer; }
+    .check-mark {
       display: grid;
-      flex: 0 0 25px;
-      width: 25px;
-      height: 25px;
+      width: 24px;
+      height: 24px;
       place-items: center;
       border: 1.5px solid #cbd6cc;
-      border-radius: 9px;
-      color: #fff;
-      font-size: 14px;
+      border-radius: 8px;
+      color: transparent;
+      font-size: 15px;
       font-weight: 800;
+      transition: color .16s ease, background-color .16s ease;
     }
-    .goal.done .check { border-color: var(--accent); background: var(--accent); }
-    .goal-copy { flex: 1; min-width: 0; }
-    .goal-copy strong { display: block; font-size: 14px; font-weight: 630; }
-    .goal-copy span { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
-    .goal-value { color: var(--accent-strong); font-size: 12px; font-weight: 700; white-space: nowrap; }
-    .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; }
-    .day {
+    .goal-check input:checked + .check-mark { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .goal-check input:focus-visible + .check-mark { outline: 3px solid var(--tint); outline-offset: 2px; }
+    .goal-check input:disabled { cursor: default; }
+    .goal-text {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .goal-text:focus { box-shadow: 0 1px 0 var(--accent); }
+    .goal-text:read-only { color: var(--text); }
+    .goal-row.completed .goal-text { color: var(--muted); text-decoration: line-through; }
+    .delete-goal {
+      display: grid;
+      flex: 0 0 38px;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 21px;
+      cursor: pointer;
+    }
+    .delete-goal:hover { background: var(--tint); color: var(--accent-strong); }
+    .delete-goal[hidden] { display: none; }
+    .empty-note { margin: 0 0 14px; background: transparent; color: var(--muted); text-align: center; }
+    .add-goal-form { display: flex; gap: 9px; margin-top: 13px; }
+    .add-goal-form[hidden] { display: none; }
+    .add-goal-form input {
+      flex: 1;
+      min-width: 0;
+      min-height: 46px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      color: var(--text);
+      outline-color: var(--accent);
+    }
+    .add-goal-form button {
+      min-height: 46px;
+      padding: 0 15px;
+      border: 0;
+      border-radius: 13px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .limit-note { margin-top: 13px; background: transparent; color: var(--muted); text-align: center; }
+    .save-note { margin: 12px 3px 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+
+    .calendar-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .calendar-controls h2 { margin: 0; font-size: 18px; text-transform: capitalize; }
+    .month-actions { display: flex; gap: 8px; }
+    .month-button { min-width: 40px; min-height: 40px; border-radius: 13px; font-size: 21px; }
+    .month-button:disabled { opacity: .35; cursor: default; }
+    .calendar-weekdays, .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .calendar-weekdays { margin: 20px 0 8px; color: var(--muted); text-align: center; font-size: 11px; font-weight: 700; }
+    .calendar-day, .calendar-blank { min-width: 0; min-height: 49px; }
+    .calendar-day {
+      position: relative;
       display: flex;
-      min-height: 62px;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      border-radius: 15px;
-      background: var(--page);
-      color: var(--muted);
-      font-size: 11px;
+      gap: 3px;
+      border: 0;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
     }
-    .day strong { color: var(--text); font-size: 14px; }
-    .day.today { background: var(--accent); color: rgb(255 255 255 / 84%); }
-    .day.today strong { color: #fff; }
-    .rating-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .rating-card strong { display: block; font-size: 15px; }
-    .rating-card span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
-    .rating { color: var(--accent-strong); font-size: 24px; font-weight: 760; }
-    .view { display: block; }
-    .view[hidden] { display: none; }
+    .calendar-day:hover:not(:disabled) { background: var(--tint); }
+    .calendar-day:disabled { color: #b9c0bb; cursor: default; }
+    .calendar-day.today { background: var(--accent); color: #fff; font-weight: 750; }
+    .calendar-day.selected:not(.today) { box-shadow: inset 0 0 0 2px var(--accent); }
+    .calendar-day.today .calendar-indicator { background: #fff; }
+    .calendar-day[aria-current="date"] .day-number { font-weight: 760; }
+    .day-number { font-size: 13px; }
+    .calendar-indicator { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
+    .calendar-indicator.has-goals { background: var(--accent); }
+    .calendar-day.today .calendar-indicator.has-goals { background: #fff; }
+    .calendar-legend { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--muted); font-size: 12px; }
+    .legend-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .calendar-empty { padding: 24px 10px; color: var(--muted); text-align: center; font-size: 13px; }
+
     .settings-title { margin: 0; font-size: 29px; letter-spacing: -.04em; }
     .settings-intro { margin: 7px 0 20px; color: var(--muted); line-height: 1.5; }
     fieldset { margin: 0; padding: 0; border: 0; }
@@ -232,26 +376,15 @@
     .palette-copy span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
     .selected-mark { color: var(--accent); font-size: 18px; font-weight: 800; opacity: 0; }
     .palette-option input:checked + label .selected-mark { opacity: 1; }
-    .save-note {
-      margin: 14px 2px 0;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.45;
+    @media (max-width: 390px) {
+      .daily-goals-card, .calendar-card { gap: 10px; padding: 14px; }
+      .status-icon, .calendar-icon { flex-basis: 48px; width: 48px; height: 48px; }
+      .card-copy strong { font-size: 14px; }
+      .card-copy span:last-child { font-size: 11px; }
+      .water-card { gap: 10px; }
+      .water-glass { margin-right: 3px; }
+      .card { padding: 15px; }
     }
-    .settings-back {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      margin: 0 0 18px;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      color: var(--accent-strong);
-      font-size: 14px;
-      font-weight: 650;
-      cursor: pointer;
-    }
-    .footer-note { margin: 22px 4px 0; color: var(--muted); text-align: center; font-size: 11px; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
@@ -269,42 +402,88 @@
     </header>
 
     <main>
-      <section class="view" id="today-view" aria-labelledby="today-title">
+      <section class="view" id="home-view" aria-labelledby="home-title">
         <p class="date-label" id="today-date">HOY</p>
-        <h1 id="today-title">Buenos días</h1>
+        <h1 id="home-title">Buenos días</h1>
         <p class="subtitle">Un paso cada vez. ¿Cómo va tu día?</p>
 
-        <div class="card summary" aria-label="Progreso diario de ejemplo: 72 por ciento">
-          <div class="progress-ring" aria-hidden="true"></div>
-          <div class="summary-copy">
-            <strong>Buen ritmo</strong>
-            <span>Has completado 4 de tus 6 objetivos de hoy.</span>
+        <div class="section-heading"><h2>Mis 3 objetivos del día</h2></div>
+        <button class="daily-goals-card" id="open-today-goals" type="button">
+          <span class="status-icon" id="home-status-icon" aria-hidden="true"></span>
+          <span class="card-copy">
+            <span class="card-eyebrow">Tu foco de hoy</span>
+            <strong id="home-status-title">Aún sin objetivos</strong>
+            <span id="home-status-detail">Toca para definir hasta 3 objetivos.</span>
+          </span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </button>
+
+        <div class="section-heading"><h2>Tu calendario</h2><span>Consulta días pasados</span></div>
+        <button class="calendar-card" id="open-calendar" type="button">
+          <span class="calendar-icon" aria-hidden="true">▦</span>
+          <span class="card-copy">
+            <span class="card-eyebrow">Historial diario</span>
+            <strong>Ver calendario</strong>
+            <span>Revisa tus objetivos y cómo te fue cada día.</span>
+          </span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </button>
+        <p class="footer-note">Los objetivos se guardan por fecha en este navegador.</p>
+      </section>
+
+      <section class="view" id="goals-view" aria-labelledby="goals-title" hidden>
+        <button class="back-button view-back" id="goals-back" type="button"><span aria-hidden="true">←</span><span id="goals-back-label">Volver a Hoy</span></button>
+        <p class="date-label" id="goals-date-label">HOY</p>
+        <h1 id="goals-title">Mis 3 objetivos del día</h1>
+        <p class="subtitle" id="goals-summary">Define hasta tres objetivos sencillos para hoy.</p>
+
+        <div class="card water-card">
+          <div class="water-copy">
+            <h2>Tu progreso</h2>
+            <p id="water-description" aria-live="polite">El vaso está vacío. Añade un objetivo para empezar.</p>
+          </div>
+          <div class="water-glass" id="water-glass" role="img" aria-label="Vaso vacío">
+            <div class="water-units" id="water-units" aria-hidden="true">
+              <span class="water-unit"></span><span class="water-unit"></span><span class="water-unit"></span>
+            </div>
           </div>
         </div>
 
-        <div class="section-heading">
-          <h2>Objetivos de hoy</h2><span>4 de 6</span>
-        </div>
-        <div class="card goal-list">
-          <div class="goal done"><span class="check" aria-hidden="true">✓</span><div class="goal-copy"><strong>Alimentación equilibrada</strong><span>Comidas del día</span></div><span class="goal-value">Hecho</span></div>
-          <div class="goal"><span class="check" aria-hidden="true"></span><div class="goal-copy"><strong>Beber agua</strong><span>6 de 8 vasos</span></div><span class="goal-value">En curso</span></div>
-          <div class="goal done"><span class="check" aria-hidden="true">✓</span><div class="goal-copy"><strong>Mover el cuerpo</strong><span>30 minutos de actividad</span></div><span class="goal-value">Hecho</span></div>
-          <div class="goal"><span class="check" aria-hidden="true"></span><div class="goal-copy"><strong>Tiempo para mis intereses</strong><span>Leer, aprender o crear</span></div><span class="goal-value">Pendiente</span></div>
-        </div>
+        <p class="readonly-note" id="readonly-note" hidden>Este día ya pasó. Puedes consultar los objetivos y su cumplimiento, pero no editarlos.</p>
+        <div class="section-heading"><h2>Objetivos</h2><span id="goal-count">0 de 3</span></div>
+        <div class="card goal-rows" id="goal-rows"></div>
+        <p class="empty-note" id="empty-note">Aún no has añadido objetivos para hoy.</p>
+        <form class="add-goal-form" id="add-goal-form">
+          <input id="new-goal" type="text" maxlength="100" placeholder="Escribe un objetivo" aria-label="Nuevo objetivo" required>
+          <button type="submit">Añadir</button>
+        </form>
+        <p class="limit-note" id="limit-note" hidden>Ya has definido tus 3 objetivos de hoy.</p>
+        <p class="save-note" id="goal-save-note" role="status">Se guardan automáticamente en este dispositivo y quedan asociados a este día.</p>
+      </section>
 
-        <div class="section-heading"><h2>Esta semana</h2><span>Ver calendario</span></div>
-        <div class="card week" id="week-calendar" aria-label="Días de esta semana"></div>
-
-        <div class="section-heading"><h2>Tu valoración</h2><span>Hoy</span></div>
-        <div class="card rating-card">
-          <div><strong>Un día que cuenta</strong><span>La puntuación se podrá personalizar.</span></div>
-          <div class="rating">7,2<small style="font-size:12px;font-weight:600"> / 10</small></div>
+      <section class="view" id="calendar-view" aria-labelledby="calendar-title" hidden>
+        <button class="back-button view-back" id="calendar-back" type="button"><span aria-hidden="true">←</span>Volver a Hoy</button>
+        <p class="date-label">HISTORIAL</p>
+        <h1 id="calendar-title">Calendario</h1>
+        <p class="subtitle">Toca un día pasado para consultar tus objetivos.</p>
+        <div class="card">
+          <div class="calendar-controls">
+            <h2 id="calendar-month">Mes</h2>
+            <div class="month-actions">
+              <button class="month-button" id="previous-month" type="button" aria-label="Mes anterior">‹</button>
+              <button class="month-button" id="next-month" type="button" aria-label="Mes siguiente">›</button>
+            </div>
+          </div>
+          <div class="calendar-weekdays" aria-hidden="true">
+            <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+          </div>
+          <div class="calendar-grid" id="calendar-grid" aria-label="Días del mes"></div>
+          <div class="calendar-legend"><span class="legend-dot" aria-hidden="true"></span><span>Día con objetivos guardados</span></div>
         </div>
-        <p class="footer-note">Vista de ejemplo: todavía no guarda objetivos ni puntuaciones.</p>
       </section>
 
       <section class="view" id="settings-view" aria-labelledby="settings-title" hidden>
-        <button class="settings-back" id="back-to-today" type="button"><span aria-hidden="true">←</span> Volver a Hoy</button>
+        <button class="back-button view-back" id="settings-back" type="button"><span aria-hidden="true">←</span><span id="settings-back-label">Volver a Hoy</span></button>
         <h1 class="settings-title" id="settings-title" tabindex="-1">Ajustes</h1>
         <p class="settings-intro">Personaliza los colores principales de FonnyApp. El cambio se aplica al instante.</p>
         <div class="card">
@@ -335,60 +514,333 @@
     </main>
   </div>
   <script>
-    const themes = new Set(['sage', 'ocean', 'lavender', 'sunset']);
+    const themeNames = new Set(['sage', 'ocean', 'lavender', 'sunset']);
     const themeColors = {
       sage: '#f2f6f1',
       ocean: '#f1f7f8',
       lavender: '#f8f5fb',
       sunset: '#fbf5f0'
     };
+    const goalStorageKey = 'fonnyapp-daily-goals-v1';
     const themeInputs = document.querySelectorAll('input[name="theme"]');
-    const todayView = document.querySelector('#today-view');
-    const settingsView = document.querySelector('#settings-view');
-    const settingsButton = document.querySelector('#open-settings');
-    const status = document.querySelector('#theme-status');
+    const views = {
+      home: document.querySelector('#home-view'),
+      goals: document.querySelector('#goals-view'),
+      calendar: document.querySelector('#calendar-view'),
+      settings: document.querySelector('#settings-view')
+    };
+    const themeStatus = document.querySelector('#theme-status');
+    const storedGoals = JSON.parse(localStorage.getItem(goalStorageKey) || '{}');
+    const goalHistory = storedGoals && typeof storedGoals === 'object' && !Array.isArray(storedGoals) ? storedGoals : {};
+    let todayKey = dateKey(new Date());
+    let selectedDate = todayKey;
+    let goalsReturnTo = 'home';
+    let settingsReturnTo = 'home';
+    let currentView = 'home';
+    let calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
-    function setTheme(theme, announce = false) {
-      if (!themes.has(theme)) return;
+    function dateKey(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function dateFromKey(key) {
+      const [year, month, day] = key.split('-').map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function formatDate(key, options = { weekday: 'long', day: 'numeric', month: 'long' }) {
+      return new Intl.DateTimeFormat('es-ES', options).format(dateFromKey(key));
+    }
+
+    function goalsFor(key) {
+      const entries = goalHistory[key];
+      return Array.isArray(entries) ? entries : [];
+    }
+
+    function applyTheme(theme, announce = false) {
+      if (!themeNames.has(theme)) return;
       document.documentElement.dataset.theme = theme;
       document.querySelector('meta[name="theme-color"]').content = themeColors[theme];
       for (const input of themeInputs) input.checked = input.value === theme;
       localStorage.setItem('fonnyapp-theme', theme);
-      if (announce) status.textContent = 'Color actualizado y guardado en este navegador.';
+      if (announce) themeStatus.textContent = 'Color actualizado y guardado en este navegador.';
     }
 
-    function showView(name) {
-      const settingsIsOpen = name === 'settings';
-      todayView.hidden = settingsIsOpen;
-      settingsView.hidden = !settingsIsOpen;
-      settingsButton.setAttribute('aria-label', settingsIsOpen ? 'Ajustes abiertos' : 'Abrir ajustes');
-      if (settingsIsOpen) document.querySelector('#settings-title').focus();
+    function setView(name) {
+      currentView = name;
+      for (const [viewName, element] of Object.entries(views)) {
+        element.hidden = viewName !== name;
+      }
+      if (name === 'goals') renderGoalsView();
+      if (name === 'calendar') renderCalendar();
+      if (name === 'settings') document.querySelector('#settings-title').focus();
     }
 
-    settingsButton.addEventListener('click', () => showView('settings'));
-    document.querySelector('#back-to-today').addEventListener('click', () => showView('today'));
+    function statusIcon(kind) {
+      if (kind === 'star') {
+        return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 5 5.7 11.6 12.8 1.9-9.3 9.1 2.2 12.8L24 34.3l-11.4 6.1 2.2-12.8-9.3-9.1 12.8-1.9L24 5Z" fill="#efb84d" stroke="#d99a2d" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      }
+      if (kind === 'check') {
+        return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="var(--accent)"/><path d="m15 24 6 6 13-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      }
+      return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 7h10l10 32H9L19 7Z" fill="#f3a342" stroke="#ce762b" stroke-width="1.5" stroke-linejoin="round"/><path d="m15 26 19 0M18 16h13" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="6" y="39" width="36" height="4" rx="2" fill="#ce762b"/></svg>';
+    }
+
+    function updateHomeStatus() {
+      const goals = goalsFor(todayKey);
+      const completed = goals.filter((goal) => goal.completed).length;
+      const allThreeComplete = goals.length === 3 && completed === 3;
+      const iconKind = allThreeComplete ? 'star' : goals.length ? 'check' : 'cone';
+      document.querySelector('#home-status-icon').innerHTML = statusIcon(iconKind);
+      document.querySelector('#home-status-title').textContent = allThreeComplete
+        ? '¡Has completado los 3!'
+        : goals.length
+          ? 'Objetivos definidos'
+          : 'Aún sin objetivos';
+      document.querySelector('#home-status-detail').textContent = allThreeComplete
+        ? '¡Genial! Hoy has cumplido tus tres objetivos.'
+        : goals.length
+          ? `${goals.length} de 3 definidos · ${completed} cumplido${completed === 1 ? '' : 's'}.`
+          : 'Toca para definir hasta 3 objetivos.';
+      document.querySelector('#today-date').textContent = formatDate(todayKey);
+    }
+
+    function updateWater(goals) {
+      const completed = goals.filter((goal) => goal.completed).length;
+      const units = document.querySelectorAll('.water-unit');
+      units.forEach((unit, index) => {
+        const filled = index < goals.length;
+        unit.classList.toggle('filled', filled);
+        unit.classList.toggle('completed', filled && index < completed);
+      });
+      const summary = goals.length === 0
+        ? 'El vaso está vacío. Añade un objetivo para empezar.'
+        : `El vaso tiene ${goals.length} de 3 partes llenas: ${completed} verde${completed === 1 ? '' : 's'} y ${goals.length - completed} azul${goals.length - completed === 1 ? '' : 'es'}.`;
+      document.querySelector('#water-description').textContent = summary;
+      document.querySelector('#water-glass').setAttribute('aria-label', summary);
+      document.querySelector('#goal-count').textContent = `${goals.length} de 3 · ${completed} cumplido${completed === 1 ? '' : 's'}`;
+      document.querySelector('#goals-summary').textContent = goals.length
+        ? `${goals.length} objetivo${goals.length === 1 ? '' : 's'} definido${goals.length === 1 ? '' : 's'} para ${selectedDate === todayKey ? 'hoy' : formatDate(selectedDate)}.`
+        : selectedDate === todayKey
+          ? 'Define hasta tres objetivos sencillos para hoy.'
+          : `No hay objetivos guardados para el ${formatDate(selectedDate)}.`;
+    }
+
+    function saveGoals(key, goals) {
+      if (goals.length) goalHistory[key] = goals;
+      else delete goalHistory[key];
+      localStorage.setItem(goalStorageKey, JSON.stringify(goalHistory));
+      updateHomeStatus();
+      if (currentView === 'calendar') renderCalendar();
+    }
+
+    function renderGoalRows(goals, editable) {
+      const list = document.querySelector('#goal-rows');
+      list.replaceChildren();
+      for (const goal of goals) {
+        const row = document.createElement('div');
+        row.className = `goal-row${goal.completed ? ' completed' : ''}`;
+
+        const checkLabel = document.createElement('label');
+        checkLabel.className = 'goal-check';
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = Boolean(goal.completed);
+        checkbox.disabled = !editable;
+        checkbox.setAttribute('aria-label', `${goal.completed ? 'Marcar como pendiente' : 'Marcar como cumplido'}: ${goal.text}`);
+        const checkMark = document.createElement('span');
+        checkMark.className = 'check-mark';
+        checkMark.setAttribute('aria-hidden', 'true');
+        checkMark.textContent = '✓';
+        checkLabel.append(checkbox, checkMark);
+
+        const text = document.createElement('input');
+        text.className = 'goal-text';
+        text.type = 'text';
+        text.value = goal.text;
+        text.maxLength = 100;
+        text.readOnly = !editable;
+        text.setAttribute('aria-label', `Objetivo: ${goal.text}`);
+
+        const remove = document.createElement('button');
+        remove.className = 'delete-goal';
+        remove.type = 'button';
+        remove.textContent = '×';
+        remove.setAttribute('aria-label', `Eliminar objetivo: ${goal.text}`);
+        remove.hidden = !editable;
+        remove.addEventListener('click', () => {
+          const currentGoals = goalsFor(selectedDate);
+          const index = currentGoals.indexOf(goal);
+          if (index !== -1) currentGoals.splice(index, 1);
+          saveGoals(selectedDate, currentGoals);
+          renderGoalsView();
+        });
+
+        checkbox.addEventListener('change', () => {
+          goal.completed = checkbox.checked;
+          row.classList.toggle('completed', goal.completed);
+          checkbox.setAttribute('aria-label', `${goal.completed ? 'Marcar como pendiente' : 'Marcar como cumplido'}: ${goal.text}`);
+          updateWater(goalsFor(selectedDate));
+          saveGoals(selectedDate, goalsFor(selectedDate));
+        });
+        text.addEventListener('change', () => {
+          const updatedText = text.value.trim();
+          if (!updatedText) {
+            text.value = goal.text;
+            document.querySelector('#goal-save-note').textContent = 'El objetivo no puede quedar vacío; se ha conservado el texto anterior.';
+            return;
+          }
+          goal.text = updatedText;
+          text.value = updatedText;
+          text.setAttribute('aria-label', `Objetivo: ${updatedText}`);
+          checkbox.setAttribute('aria-label', `${goal.completed ? 'Marcar como pendiente' : 'Marcar como cumplido'}: ${updatedText}`);
+          remove.setAttribute('aria-label', `Eliminar objetivo: ${updatedText}`);
+          saveGoals(selectedDate, goalsFor(selectedDate));
+        });
+        row.append(checkLabel, text, remove);
+        list.append(row);
+      }
+    }
+
+    function renderGoalsView() {
+      const goals = goalsFor(selectedDate);
+      const isToday = selectedDate === todayKey;
+      document.querySelector('#goal-rows').hidden = goals.length === 0;
+      document.querySelector('#goals-date-label').textContent = isToday ? 'HOY' : formatDate(selectedDate);
+      document.querySelector('#goals-back-label').textContent = goalsReturnTo === 'calendar' ? 'Volver al calendario' : 'Volver a Hoy';
+      document.querySelector('#readonly-note').hidden = isToday;
+      document.querySelector('#goal-save-note').hidden = !isToday;
+      document.querySelector('#empty-note').hidden = goals.length > 0;
+      document.querySelector('#empty-note').textContent = isToday
+        ? 'Aún no has añadido objetivos para hoy.'
+        : 'No guardaste objetivos para este día.';
+      document.querySelector('#add-goal-form').hidden = !isToday || goals.length >= 3;
+      document.querySelector('#limit-note').hidden = !isToday || goals.length < 3;
+      renderGoalRows(goals, isToday);
+      updateWater(goals);
+    }
+
+    function renderCalendar() {
+      const year = calendarCursor.getFullYear();
+      const month = calendarCursor.getMonth();
+      const firstDay = new Date(year, month, 1);
+      const offset = (firstDay.getDay() + 6) % 7;
+      const dayCount = new Date(year, month + 1, 0).getDate();
+      const monthText = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(firstDay);
+      document.querySelector('#calendar-month').textContent = monthText;
+      const now = new Date();
+      const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+      document.querySelector('#next-month').disabled = calendarCursor >= currentMonthStart;
+      const grid = document.querySelector('#calendar-grid');
+      grid.replaceChildren();
+      for (let blank = 0; blank < offset; blank += 1) {
+        const spacer = document.createElement('span');
+        spacer.className = 'calendar-blank';
+        spacer.setAttribute('aria-hidden', 'true');
+        grid.append(spacer);
+      }
+      const today = dateKey(now);
+      for (let number = 1; number <= dayCount; number += 1) {
+        const day = new Date(year, month, number);
+        const key = dateKey(day);
+        const entries = goalsFor(key);
+        const isToday = key === today;
+        const isFuture = key > today;
+        const button = document.createElement('button');
+        button.className = `calendar-day${isToday ? ' today' : ''}${key === selectedDate ? ' selected' : ''}`;
+        button.type = 'button';
+        button.disabled = isFuture;
+        if (isToday) button.setAttribute('aria-current', 'date');
+        const completed = entries.filter((goal) => goal.completed).length;
+        const description = entries.length
+          ? `${entries.length} objetivo${entries.length === 1 ? '' : 's'}, ${completed} cumplido${completed === 1 ? '' : 's'}`
+          : 'sin objetivos guardados';
+        button.setAttribute('aria-label', `${formatDate(key)}, ${description}${isFuture ? ', fecha futura' : ''}`);
+        const numberLabel = document.createElement('span');
+        numberLabel.className = 'day-number';
+        numberLabel.textContent = String(number);
+        const indicator = document.createElement('span');
+        indicator.className = `calendar-indicator${entries.length ? ' has-goals' : ''}`;
+        indicator.setAttribute('aria-hidden', 'true');
+        button.append(numberLabel, indicator);
+        button.addEventListener('click', () => {
+          selectedDate = key;
+          goalsReturnTo = 'calendar';
+          setView('goals');
+        });
+        grid.append(button);
+      }
+    }
+
+    function openGoals(date, returnTo) {
+      selectedDate = date;
+      goalsReturnTo = returnTo;
+      setView('goals');
+    }
+
+    function changeCalendarMonth(amount) {
+      calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + amount, 1);
+      renderCalendar();
+    }
+
+    function refreshForNewDay() {
+      const currentDate = dateKey(new Date());
+      if (currentDate === todayKey) return;
+      todayKey = currentDate;
+      calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+      updateHomeStatus();
+      if (currentView === 'goals') renderGoalsView();
+      if (currentView === 'calendar') renderCalendar();
+    }
+
+    document.querySelector('#open-today-goals').addEventListener('click', () => openGoals(todayKey, 'home'));
+    document.querySelector('#open-calendar').addEventListener('click', () => {
+      selectedDate = todayKey;
+      calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+      setView('calendar');
+    });
+    document.querySelector('#goals-back').addEventListener('click', () => setView(goalsReturnTo));
+    document.querySelector('#calendar-back').addEventListener('click', () => setView('home'));
+    document.querySelector('#previous-month').addEventListener('click', () => changeCalendarMonth(-1));
+    document.querySelector('#next-month').addEventListener('click', () => changeCalendarMonth(1));
+
+    const newGoalInput = document.querySelector('#new-goal');
+    newGoalInput.addEventListener('input', () => newGoalInput.setCustomValidity(''));
+    document.querySelector('#add-goal-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const text = newGoalInput.value.trim();
+      const goals = goalsFor(selectedDate);
+      if (!text) {
+        newGoalInput.setCustomValidity('Escribe un objetivo antes de añadirlo.');
+        newGoalInput.reportValidity();
+        return;
+      }
+      newGoalInput.setCustomValidity('');
+      if (goals.length >= 3 || selectedDate !== todayKey) return;
+      goals.push({ text, completed: false });
+      saveGoals(selectedDate, goals);
+      newGoalInput.value = '';
+      renderGoalsView();
+      if (goals.length < 3) document.querySelector('#new-goal').focus();
+    });
+
+    document.querySelector('#open-settings').addEventListener('click', () => {
+      settingsReturnTo = currentView;
+      setView('settings');
+    });
+    document.querySelector('#settings-back').addEventListener('click', () => setView(settingsReturnTo));
     for (const input of themeInputs) {
-      input.addEventListener('change', () => setTheme(input.value, true));
+      input.addEventListener('change', () => applyTheme(input.value, true));
     }
 
-    const savedTheme = localStorage.getItem('fonnyapp-theme');
-    setTheme(themes.has(savedTheme) ? savedTheme : 'sage');
-
-    const now = new Date();
-    const dateFormatter = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-    document.querySelector('#today-date').textContent = dateFormatter.format(now);
-    const monday = new Date(now);
-    monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
-    const week = document.querySelector('#week-calendar');
-    const weekdayFormatter = new Intl.DateTimeFormat('es-ES', { weekday: 'short' });
-    for (let offset = 0; offset < 7; offset += 1) {
-      const dayDate = new Date(monday);
-      dayDate.setDate(monday.getDate() + offset);
-      const day = document.createElement('div');
-      day.className = `day${dayDate.toDateString() === now.toDateString() ? ' today' : ''}`;
-      day.innerHTML = `<span>${weekdayFormatter.format(dayDate).replace('.', '')}</span><strong>${dayDate.getDate()}</strong>`;
-      week.append(day);
-    }
+    const storedTheme = localStorage.getItem('fonnyapp-theme');
+    applyTheme(themeNames.has(storedTheme) ? storedTheme : 'sage');
+    updateHomeStatus();
+    document.addEventListener('visibilitychange', refreshForNewDay);
+    window.setInterval(refreshForNewDay, 60_000);
   </script>
 </body>
 </html>
