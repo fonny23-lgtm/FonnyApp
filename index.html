@@ -1,77 +1,394 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="sage">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#2563eb">
-  <title>FonnyApp</title>
+  <meta name="theme-color" content="#f2f6f1">
+  <title>FonnyApp · Tu día</title>
   <style>
     :root {
       color-scheme: light;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #f3f6fb;
-      color: #172033;
+      --page: #f2f6f1;
+      --surface: #fff;
+      --text: #26352d;
+      --muted: #78877e;
+      --accent: #527b62;
+      --accent-strong: #3e654e;
+      --tint: #e4eee5;
+      --line: #e5ebe5;
+      background: var(--page);
+      color: var(--text);
+    }
+    html[data-theme="ocean"] {
+      --page: #f1f7f8;
+      --text: #26363b;
+      --muted: #71858b;
+      --accent: #397a8c;
+      --accent-strong: #2b6879;
+      --tint: #e1eff2;
+      --line: #e1ebed;
+    }
+    html[data-theme="lavender"] {
+      --page: #f8f5fb;
+      --text: #342d3b;
+      --muted: #82768c;
+      --accent: #8063a1;
+      --accent-strong: #694c8b;
+      --tint: #eee7f6;
+      --line: #ebe4f0;
+    }
+    html[data-theme="sunset"] {
+      --page: #fbf5f0;
+      --text: #3c302d;
+      --muted: #8d7b74;
+      --accent: #b86449;
+      --accent-strong: #9c5039;
+      --tint: #f5e6df;
+      --line: #efe5df;
     }
     * { box-sizing: border-box; }
     body {
+      min-width: 320px;
       min-height: 100vh;
       margin: 0;
-      display: grid;
-      place-items: center;
-      padding: 24px;
+      padding: 18px 16px 36px;
+      background: var(--page);
+      transition: background-color .2s ease;
     }
-    main {
-      width: min(100%, 440px);
-      padding: 32px;
-      border: 1px solid #e3e9f2;
-      border-radius: 24px;
-      background: white;
-      box-shadow: 0 16px 48px rgb(23 32 51 / 8%);
-      text-align: center;
-    }
-    .icon {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 20px;
-      display: grid;
-      place-items: center;
-      border-radius: 20px;
-      background: #2563eb;
-      color: white;
-      font-size: 30px;
-      font-weight: 700;
-    }
-    h1 { margin: 0 0 10px; font-size: 30px; }
-    p { margin: 0 0 24px; color: #61708a; line-height: 1.5; }
-    button {
-      width: 100%;
+    button { font: inherit; }
+    .app { width: min(100%, 520px); margin: 0 auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       min-height: 48px;
-      border: 0;
+      margin-bottom: 25px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 720; letter-spacing: -.02em; }
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
       border-radius: 12px;
-      background: #2563eb;
-      color: white;
-      font: inherit;
+      background: var(--accent);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 750;
+    }
+    .icon-button, .back-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .icon-button svg { width: 19px; height: 19px; }
+    .date-label {
+      margin: 0 0 8px;
+      color: var(--accent-strong);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(29px, 8vw, 35px); letter-spacing: -.045em; }
+    .subtitle { margin: 7px 0 19px; color: var(--muted); line-height: 1.5; }
+    .card {
+      margin-top: 14px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 23px;
+      background: var(--surface);
+      box-shadow: 0 5px 18px rgb(34 49 40 / 3%);
+    }
+    .summary { display: flex; align-items: center; gap: 16px; }
+    .progress-ring {
+      display: grid;
+      flex: 0 0 78px;
+      width: 78px;
+      height: 78px;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--accent) 0 72%, var(--tint) 72% 100%);
+    }
+    .progress-ring::before {
+      display: grid;
+      width: 62px;
+      height: 62px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--surface);
+      content: "72%";
+      color: var(--accent-strong);
+      font-size: 17px;
+      font-weight: 760;
+    }
+    .summary-copy strong { display: block; font-size: 16px; }
+    .summary-copy span { display: block; margin-top: 5px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 24px 2px 10px;
+    }
+    .section-heading h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+    .section-heading span { color: var(--muted); font-size: 12px; }
+    .goal-list { overflow: hidden; padding: 0 15px; }
+    .goal {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 59px;
+      border-bottom: 1px solid var(--line);
+    }
+    .goal:last-child { border-bottom: 0; }
+    .check {
+      display: grid;
+      flex: 0 0 25px;
+      width: 25px;
+      height: 25px;
+      place-items: center;
+      border: 1.5px solid #cbd6cc;
+      border-radius: 9px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .goal.done .check { border-color: var(--accent); background: var(--accent); }
+    .goal-copy { flex: 1; min-width: 0; }
+    .goal-copy strong { display: block; font-size: 14px; font-weight: 630; }
+    .goal-copy span { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .goal-value { color: var(--accent-strong); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; }
+    .day {
+      display: flex;
+      min-height: 62px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border-radius: 15px;
+      background: var(--page);
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .day strong { color: var(--text); font-size: 14px; }
+    .day.today { background: var(--accent); color: rgb(255 255 255 / 84%); }
+    .day.today strong { color: #fff; }
+    .rating-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .rating-card strong { display: block; font-size: 15px; }
+    .rating-card span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .rating { color: var(--accent-strong); font-size: 24px; font-weight: 760; }
+    .view { display: block; }
+    .view[hidden] { display: none; }
+    .settings-title { margin: 0; font-size: 29px; letter-spacing: -.04em; }
+    .settings-intro { margin: 7px 0 20px; color: var(--muted); line-height: 1.5; }
+    fieldset { margin: 0; padding: 0; border: 0; }
+    legend { margin-bottom: 11px; font-size: 14px; font-weight: 700; }
+    .palette-list { display: grid; gap: 10px; }
+    .palette-option { position: relative; }
+    .palette-option input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+    .palette-option label {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-height: 68px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 17px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .palette-option input:checked + label { border-color: var(--accent); box-shadow: 0 0 0 2px var(--tint); }
+    .palette-option input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .swatches { display: flex; flex: 0 0 52px; }
+    .swatch { width: 25px; height: 25px; border: 2px solid var(--surface); border-radius: 50%; }
+    .swatch + .swatch { margin-left: -7px; }
+    .swatch.sage { background: #527b62; }
+    .swatch.sage-light { background: #e4eee5; }
+    .swatch.ocean { background: #397a8c; }
+    .swatch.ocean-light { background: #e1eff2; }
+    .swatch.lavender { background: #8063a1; }
+    .swatch.lavender-light { background: #eee7f6; }
+    .swatch.sunset { background: #b86449; }
+    .swatch.sunset-light { background: #f5e6df; }
+    .palette-copy { flex: 1; }
+    .palette-copy strong { display: block; font-size: 14px; }
+    .palette-copy span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .selected-mark { color: var(--accent); font-size: 18px; font-weight: 800; opacity: 0; }
+    .palette-option input:checked + label .selected-mark { opacity: 1; }
+    .save-note {
+      margin: 14px 2px 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .settings-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 18px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--accent-strong);
+      font-size: 14px;
       font-weight: 650;
       cursor: pointer;
     }
-    button:active { background: #1d4ed8; }
-    #message { min-height: 24px; margin: 16px 0 0; color: #2563eb; }
+    .footer-note { margin: 22px 4px 0; color: var(--muted); text-align: center; font-size: 11px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <div class="icon" aria-hidden="true">F</div>
-    <h1>FonnyApp</h1>
-    <p>Página de prueba de FonnyApp. Si ves este mensaje, GitHub Pages está publicando correctamente.</p>
-    <button id="test-button" type="button">Probar</button>
-    <p id="message" aria-live="polite"></p>
-  </main>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">F</span> FonnyApp</div>
+      <button class="icon-button" id="open-settings" type="button" aria-label="Abrir ajustes" title="Ajustes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.6 2.77-.08-.02a1.7 1.7 0 0 0-1.78.48l-.06.06h-3.2l-.02-.08a1.7 1.7 0 0 0-1.2-1.38l-.08-.02-1.6-2.77.06-.06A1.7 1.7 0 0 0 10.6 14l-.02-.08v-3.2l.08-.02a1.7 1.7 0 0 0 1.38-1.2l.02-.08 2.77-1.6.06.06a1.7 1.7 0 0 0 1.88.34l.06-.02 2.77 1.6-.02.08a1.7 1.7 0 0 0 .48 1.78l.06.06v3.2l-.08.02A1.7 1.7 0 0 0 19.4 15Z" transform="translate(-2 -2)"></path>
+        </svg>
+      </button>
+    </header>
+
+    <main>
+      <section class="view" id="today-view" aria-labelledby="today-title">
+        <p class="date-label" id="today-date">HOY</p>
+        <h1 id="today-title">Buenos días</h1>
+        <p class="subtitle">Un paso cada vez. ¿Cómo va tu día?</p>
+
+        <div class="card summary" aria-label="Progreso diario de ejemplo: 72 por ciento">
+          <div class="progress-ring" aria-hidden="true"></div>
+          <div class="summary-copy">
+            <strong>Buen ritmo</strong>
+            <span>Has completado 4 de tus 6 objetivos de hoy.</span>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <h2>Objetivos de hoy</h2><span>4 de 6</span>
+        </div>
+        <div class="card goal-list">
+          <div class="goal done"><span class="check" aria-hidden="true">✓</span><div class="goal-copy"><strong>Alimentación equilibrada</strong><span>Comidas del día</span></div><span class="goal-value">Hecho</span></div>
+          <div class="goal"><span class="check" aria-hidden="true"></span><div class="goal-copy"><strong>Beber agua</strong><span>6 de 8 vasos</span></div><span class="goal-value">En curso</span></div>
+          <div class="goal done"><span class="check" aria-hidden="true">✓</span><div class="goal-copy"><strong>Mover el cuerpo</strong><span>30 minutos de actividad</span></div><span class="goal-value">Hecho</span></div>
+          <div class="goal"><span class="check" aria-hidden="true"></span><div class="goal-copy"><strong>Tiempo para mis intereses</strong><span>Leer, aprender o crear</span></div><span class="goal-value">Pendiente</span></div>
+        </div>
+
+        <div class="section-heading"><h2>Esta semana</h2><span>Ver calendario</span></div>
+        <div class="card week" id="week-calendar" aria-label="Días de esta semana"></div>
+
+        <div class="section-heading"><h2>Tu valoración</h2><span>Hoy</span></div>
+        <div class="card rating-card">
+          <div><strong>Un día que cuenta</strong><span>La puntuación se podrá personalizar.</span></div>
+          <div class="rating">7,2<small style="font-size:12px;font-weight:600"> / 10</small></div>
+        </div>
+        <p class="footer-note">Vista de ejemplo: todavía no guarda objetivos ni puntuaciones.</p>
+      </section>
+
+      <section class="view" id="settings-view" aria-labelledby="settings-title" hidden>
+        <button class="settings-back" id="back-to-today" type="button"><span aria-hidden="true">←</span> Volver a Hoy</button>
+        <h1 class="settings-title" id="settings-title" tabindex="-1">Ajustes</h1>
+        <p class="settings-intro">Personaliza los colores principales de FonnyApp. El cambio se aplica al instante.</p>
+        <div class="card">
+          <fieldset>
+            <legend>Color de la app</legend>
+            <div class="palette-list">
+              <div class="palette-option">
+                <input id="theme-sage" type="radio" name="theme" value="sage">
+                <label for="theme-sage"><span class="swatches" aria-hidden="true"><span class="swatch sage"></span><span class="swatch sage-light"></span></span><span class="palette-copy"><strong>Verde salvia</strong><span>Calma y equilibrio</span></span><span class="selected-mark" aria-hidden="true">✓</span></label>
+              </div>
+              <div class="palette-option">
+                <input id="theme-ocean" type="radio" name="theme" value="ocean">
+                <label for="theme-ocean"><span class="swatches" aria-hidden="true"><span class="swatch ocean"></span><span class="swatch ocean-light"></span></span><span class="palette-copy"><strong>Azul océano</strong><span>Fresco y sereno</span></span><span class="selected-mark" aria-hidden="true">✓</span></label>
+              </div>
+              <div class="palette-option">
+                <input id="theme-lavender" type="radio" name="theme" value="lavender">
+                <label for="theme-lavender"><span class="swatches" aria-hidden="true"><span class="swatch lavender"></span><span class="swatch lavender-light"></span></span><span class="palette-copy"><strong>Lavanda</strong><span>Suave y creativo</span></span><span class="selected-mark" aria-hidden="true">✓</span></label>
+              </div>
+              <div class="palette-option">
+                <input id="theme-sunset" type="radio" name="theme" value="sunset">
+                <label for="theme-sunset"><span class="swatches" aria-hidden="true"><span class="swatch sunset"></span><span class="swatch sunset-light"></span></span><span class="palette-copy"><strong>Atardecer</strong><span>Cálido y optimista</span></span><span class="selected-mark" aria-hidden="true">✓</span></label>
+              </div>
+            </div>
+          </fieldset>
+          <p class="save-note" id="theme-status" role="status">Tu preferencia se guarda en este navegador.</p>
+        </div>
+      </section>
+    </main>
+  </div>
   <script>
-    const button = document.querySelector('#test-button');
-    const message = document.querySelector('#message');
-    button.addEventListener('click', () => {
-      message.textContent = '¡Funciona! Ya podemos seguir construyendo FonnyApp.';
-    });
+    const themes = new Set(['sage', 'ocean', 'lavender', 'sunset']);
+    const themeColors = {
+      sage: '#f2f6f1',
+      ocean: '#f1f7f8',
+      lavender: '#f8f5fb',
+      sunset: '#fbf5f0'
+    };
+    const themeInputs = document.querySelectorAll('input[name="theme"]');
+    const todayView = document.querySelector('#today-view');
+    const settingsView = document.querySelector('#settings-view');
+    const settingsButton = document.querySelector('#open-settings');
+    const status = document.querySelector('#theme-status');
+
+    function setTheme(theme, announce = false) {
+      if (!themes.has(theme)) return;
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = themeColors[theme];
+      for (const input of themeInputs) input.checked = input.value === theme;
+      localStorage.setItem('fonnyapp-theme', theme);
+      if (announce) status.textContent = 'Color actualizado y guardado en este navegador.';
+    }
+
+    function showView(name) {
+      const settingsIsOpen = name === 'settings';
+      todayView.hidden = settingsIsOpen;
+      settingsView.hidden = !settingsIsOpen;
+      settingsButton.setAttribute('aria-label', settingsIsOpen ? 'Ajustes abiertos' : 'Abrir ajustes');
+      if (settingsIsOpen) document.querySelector('#settings-title').focus();
+    }
+
+    settingsButton.addEventListener('click', () => showView('settings'));
+    document.querySelector('#back-to-today').addEventListener('click', () => showView('today'));
+    for (const input of themeInputs) {
+      input.addEventListener('change', () => setTheme(input.value, true));
+    }
+
+    const savedTheme = localStorage.getItem('fonnyapp-theme');
+    setTheme(themes.has(savedTheme) ? savedTheme : 'sage');
+
+    const now = new Date();
+    const dateFormatter = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    document.querySelector('#today-date').textContent = dateFormatter.format(now);
+    const monday = new Date(now);
+    monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    const week = document.querySelector('#week-calendar');
+    const weekdayFormatter = new Intl.DateTimeFormat('es-ES', { weekday: 'short' });
+    for (let offset = 0; offset < 7; offset += 1) {
+      const dayDate = new Date(monday);
+      dayDate.setDate(monday.getDate() + offset);
+      const day = document.createElement('div');
+      day.className = `day${dayDate.toDateString() === now.toDateString() ? ' today' : ''}`;
+      day.innerHTML = `<span>${weekdayFormatter.format(dayDate).replace('.', '')}</span><strong>${dayDate.getDate()}</strong>`;
+      week.append(day);
+    }
   </script>
 </body>
 </html>
