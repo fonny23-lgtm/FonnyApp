@@ -343,6 +343,29 @@
     .history-food-ingredients li { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12px; }
     .history-food-ingredients strong { color: var(--text); white-space: nowrap; }
     .history-food-open { margin-top: 12px; }
+    .history-profile[hidden] { display: none; }
+    .profile-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .profile-fields[hidden] { display: none; }
+    .profile-field { padding: 14px; border-radius: 16px; background: var(--page); }
+    .profile-field span { display: block; color: var(--muted); font-size: 12px; }
+    .profile-field strong { display: block; margin-top: 5px; font-size: 14px; }
+    .about-form { display: grid; gap: 15px; }
+    .about-field { display: grid; gap: 7px; }
+    .about-field label { font-size: 13px; font-weight: 650; }
+    .about-field input, .about-field select {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .about-calculation { margin-top: 18px; }
+    .about-calculation .calorie-balance { margin-top: 10px; }
+    .about-factor { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .about-submit { width: 100%; min-height: 46px; border: 0; border-radius: 13px; background: var(--accent); color: #fff; font-weight: 700; }
+    .food-profile-button { margin-top: 12px; }
 
     .settings-title { margin: 0; font-size: 29px; letter-spacing: -.04em; }
     .settings-intro { margin: 7px 0 20px; color: var(--muted); line-height: 1.5; }
@@ -570,6 +593,16 @@
           </span>
           <span class="chevron" aria-hidden="true">›</span>
         </button>
+        <div class="section-heading"><h2>Tu perfil</h2></div>
+        <button class="calendar-card" id="open-about-me" type="button">
+          <span class="calendar-icon" aria-hidden="true">◉</span>
+          <span class="card-copy">
+            <span class="card-eyebrow">About me</span>
+            <strong>Datos personales y actividad</strong>
+            <span>Actualiza tu perfil para calcular el objetivo diario.</span>
+          </span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </button>
         <p class="footer-note">Los objetivos se guardan por fecha en este navegador.</p>
       </section>
 
@@ -601,6 +634,14 @@
         </form>
         <p class="limit-note" id="limit-note" hidden>Ya has definido tus 3 objetivos de hoy.</p>
         <p class="save-note" id="goal-save-note" role="status">Se guardan automáticamente en este dispositivo y quedan asociados a este día.</p>
+        <section class="history-profile" id="history-profile" aria-labelledby="history-profile-title" hidden>
+          <div class="section-heading"><h2 id="history-profile-title">About me de este día</h2></div>
+          <div class="card">
+            <p class="food-empty" id="history-profile-empty" hidden>No hay datos de perfil guardados para este día.</p>
+            <div class="profile-fields" id="history-profile-fields"></div>
+            <p class="about-factor" id="history-profile-factor"></p>
+          </div>
+        </section>
         <section class="history-food" id="history-food" aria-labelledby="history-food-title" hidden>
           <div class="section-heading"><h2 id="history-food-title">Alimentación de este día</h2></div>
           <div class="card">
@@ -621,7 +662,7 @@
         <button class="back-button view-back" id="calendar-back" type="button"><span aria-hidden="true">←</span>Volver a Hoy</button>
         <p class="date-label">HISTORIAL</p>
         <h1 id="calendar-title">Calendario</h1>
-        <p class="subtitle">Toca un día pasado para consultar tus objetivos.</p>
+        <p class="subtitle">Toca un día para consultar los datos que guardaste.</p>
         <div class="card">
           <div class="calendar-controls">
             <h2 id="calendar-month">Mes</h2>
@@ -634,7 +675,7 @@
             <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
           </div>
           <div class="calendar-grid" id="calendar-grid" aria-label="Días del mes"></div>
-          <div class="calendar-legend"><span class="legend-dot" aria-hidden="true"></span><span>Día con objetivos o alimentación guardados</span></div>
+          <div class="calendar-legend"><span class="legend-dot" aria-hidden="true"></span><span>Día con objetivos, alimentación o perfil guardados</span></div>
         </div>
       </section>
 
@@ -656,13 +697,11 @@
           </div>
           <div class="calorie-difference neutral" id="food-difference" aria-live="polite">Define tu objetivo diario para ver la diferencia.</div>
         </div>
-        <div class="section-heading"><h2>Objetivo personal</h2></div>
-        <form class="card target-form" id="food-target-form">
-          <label for="food-target-input">Calorías al día</label>
-          <input id="food-target-input" type="number" min="1" max="20000" step="1" inputmode="numeric" placeholder="p. ej. 2000">
-          <button class="secondary-button" type="submit">Guardar</button>
-        </form>
-        <p class="save-note" id="food-target-status" role="status">Puedes actualizar el objetivo cuando quieras.</p>
+        <div class="section-heading"><h2>Objetivo diario calculado</h2></div>
+        <div class="card">
+          <p class="food-empty" id="food-target-status" role="status">Completa About me para calcular tu objetivo diario según tu metabolismo y actividad.</p>
+          <button class="secondary-button food-profile-button" id="food-open-about" type="button">Editar About me</button>
+        </div>
         <p class="ai-warning">Al pulsar Food info, las dos fotos se envían a Google Gemini a través de tu Worker. Las calorías y cantidades son aproximadas, no un diagnóstico ni consejo médico; revísalas antes de usarlas.</p>
         <div id="meal-list"></div>
         <details class="ai-setup-note">
@@ -677,6 +716,48 @@
           <p class="save-note" id="food-endpoint-status" role="status">No guardes la clave de Google aquí; solo la URL pública del Worker.</p>
         </details>
         <p class="footer-note">Las fotos y registros se guardan en este navegador y no se sincronizan con otros dispositivos.</p>
+      </section>
+
+      <section class="view" id="about-view" aria-labelledby="about-title" hidden>
+        <button class="back-button view-back" id="about-back" type="button"><span aria-hidden="true">←</span><span id="about-back-label">Volver a Hoy</span></button>
+        <p class="date-label" id="about-date-label">ABOUT ME</p>
+        <h1 id="about-title" tabindex="-1">About me</h1>
+        <p class="subtitle">Estos datos se mantienen de un día a otro. Cada cambio queda guardado desde hoy y puedes consultar el perfil diario en el calendario. La estimación es orientativa, no consejo médico.</p>
+        <form class="card about-form" id="about-me-form">
+          <div class="about-field">
+            <label for="about-weight">Peso en kg</label>
+            <input id="about-weight" name="weight" type="number" min="1" max="500" step="0.1" inputmode="decimal" placeholder="p. ej. 70" required>
+          </div>
+          <div class="about-field">
+            <label for="about-height">Altura en cm</label>
+            <input id="about-height" name="height" type="number" min="50" max="300" step="1" inputmode="numeric" placeholder="p. ej. 170" required>
+          </div>
+          <div class="about-field">
+            <label for="about-age">Edad en años</label>
+            <input id="about-age" name="age" type="number" min="1" max="120" step="1" inputmode="numeric" placeholder="p. ej. 35" required>
+          </div>
+          <div class="about-field">
+            <label for="about-activity">Nivel de actividad</label>
+            <select id="about-activity" name="activity" required>
+              <option value="">Selecciona tu actividad</option>
+              <option value="sedentary">Sedentario (poco o nada de ejercicio)</option>
+              <option value="light">Actividad ligera (ejercicio 1–3 días/semana)</option>
+              <option value="moderate">Actividad moderada (ejercicio 3–5 días/semana)</option>
+              <option value="high">Actividad alta (ejercicio 6–7 días/semana)</option>
+              <option value="very-high">Muy alta (trabajo físico duro o deporte intenso)</option>
+            </select>
+          </div>
+          <button class="about-submit" type="submit">Guardar perfil</button>
+        </form>
+        <div class="card about-calculation" aria-live="polite">
+          <h2>Estimación diaria</h2>
+          <div class="calorie-balance">
+            <div class="calorie-stat"><span>Metabolismo basal</span><strong id="about-basal">Completa tu perfil</strong></div>
+            <div class="calorie-stat"><span>Calorías objetivo</span><strong id="about-target">Completa tu perfil</strong></div>
+          </div>
+          <p class="about-factor" id="about-factor">El objetivo se calcula con el metabolismo basal y el factor de actividad indicado.</p>
+        </div>
+        <p class="save-note" id="about-save-status" role="status">El perfil se guarda en este navegador.</p>
       </section>
 
       <section class="view" id="settings-view" aria-labelledby="settings-title" hidden>
@@ -721,6 +802,8 @@
     const goalStorageKey = 'fonnyapp-daily-goals-v1';
     const foodStorageKey = 'fonnyapp-food-log-v1';
     const calorieTargetKey = 'fonnyapp-calorie-target-v1';
+    const profileStorageKey = 'fonnyapp-about-me-v1';
+    const profileHistoryStorageKey = 'fonnyapp-about-me-history-v1';
     const foodEndpointKey = 'fonnyapp-food-endpoint-v1';
     const foodAccessTokenKey = 'fonnyapp-food-access-token-v1';
     const foodDatabaseName = 'fonnyapp-food-photos';
@@ -731,12 +814,20 @@
       { id: 'snack', label: 'Merienda' },
       { id: 'dinner', label: 'Cena' }
     ];
+    const activityLevels = [
+      { id: 'sedentary', label: 'Sedentario (poco o nada de ejercicio)', factor: 1.2 },
+      { id: 'light', label: 'Actividad ligera (ejercicio 1–3 días/semana)', factor: 1.375 },
+      { id: 'moderate', label: 'Actividad moderada (ejercicio 3–5 días/semana)', factor: 1.55 },
+      { id: 'high', label: 'Actividad alta (ejercicio 6–7 días/semana)', factor: 1.725 },
+      { id: 'very-high', label: 'Muy alta (trabajo físico duro o deporte intenso)', factor: 1.9 }
+    ];
     const themeInputs = document.querySelectorAll('input[name="theme"]');
     const views = {
       home: document.querySelector('#home-view'),
       goals: document.querySelector('#goals-view'),
       calendar: document.querySelector('#calendar-view'),
       food: document.querySelector('#food-view'),
+      about: document.querySelector('#about-view'),
       settings: document.querySelector('#settings-view')
     };
     const themeStatus = document.querySelector('#theme-status');
@@ -744,6 +835,17 @@
     const goalHistory = storedGoals && typeof storedGoals === 'object' && !Array.isArray(storedGoals) ? storedGoals : {};
     const storedFood = JSON.parse(localStorage.getItem(foodStorageKey) || '{}');
     const foodHistory = storedFood && typeof storedFood === 'object' && !Array.isArray(storedFood) ? storedFood : {};
+    let currentProfile = normalizeProfile(JSON.parse(localStorage.getItem(profileStorageKey) || 'null'));
+    const storedProfileHistory = JSON.parse(localStorage.getItem(profileHistoryStorageKey) || '{}');
+    const profileHistory = {};
+    if (storedProfileHistory && typeof storedProfileHistory === 'object' && !Array.isArray(storedProfileHistory)) {
+      for (const [key, profile] of Object.entries(storedProfileHistory)) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(key)) {
+          const validProfile = normalizeProfile(profile);
+          if (validProfile) profileHistory[key] = validProfile;
+        }
+      }
+    }
     const storedCalorieTarget = Number(localStorage.getItem(calorieTargetKey)) || 0;
     if (storedCalorieTarget) {
       let updatedFoodHistory = false;
@@ -763,6 +865,7 @@
     let selectedDate = todayKey;
     let goalsReturnTo = 'home';
     let foodReturnTo = 'home';
+    let aboutReturnTo = 'home';
     let settingsReturnTo = 'home';
     let currentView = 'home';
     let calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
@@ -781,6 +884,68 @@
 
     function formatDate(key, options = { weekday: 'long', day: 'numeric', month: 'long' }) {
       return new Intl.DateTimeFormat('es-ES', options).format(dateFromKey(key));
+    }
+
+    function normalizeProfile(profile) {
+      if (!profile || typeof profile !== 'object') return null;
+      const weight = Number(profile.weight);
+      const height = Number(profile.height);
+      const age = Number(profile.age);
+      const activity = activityLevels.find((level) => level.id === profile.activity);
+      if (!Number.isFinite(weight) || weight < 1 || weight > 500
+        || !Number.isInteger(height) || height < 50 || height > 300
+        || !Number.isInteger(age) || age < 1 || age > 120 || !activity) return null;
+      return { weight, height, age, activity: activity.id };
+    }
+
+    function calculateDailyCalories(profile) {
+      if (!profile) return null;
+      const activity = activityLevels.find((level) => level.id === profile.activity);
+      const basal = (10 * profile.weight) + (6.25 * profile.height) - (5 * profile.age) + 5;
+      return { basal, target: Math.round(basal * activity.factor), factor: activity.factor };
+    }
+
+    function profileForDate(key) {
+      if (profileHistory[key]) return profileHistory[key];
+      const previousKeys = Object.keys(profileHistory).filter((date) => date < key).sort();
+      const previousKey = previousKeys[previousKeys.length - 1];
+      return previousKey ? profileHistory[previousKey] : null;
+    }
+
+    function persistProfileHistory() {
+      localStorage.setItem(profileHistoryStorageKey, JSON.stringify(profileHistory));
+    }
+
+    function saveDailyProfile(profile) {
+      const normalized = normalizeProfile(profile);
+      if (!normalized) throw new Error('Revisa el peso, la altura, la edad y el nivel de actividad.');
+      currentProfile = normalized;
+      profileHistory[todayKey] = normalized;
+      localStorage.setItem(profileStorageKey, JSON.stringify(normalized));
+      persistProfileHistory();
+      const day = foodHistory[todayKey] || { meals: {} };
+      day.calorieTarget = calculateDailyCalories(normalized).target;
+      foodHistory[todayKey] = day;
+      localStorage.setItem(foodStorageKey, JSON.stringify(foodHistory));
+    }
+
+    function ensureDailyProfileSnapshot(key) {
+      let profile = profileHistory[key];
+      if (!profile) {
+        profile = key === todayKey && currentProfile ? currentProfile : profileForDate(key);
+        if (!profile) return null;
+        profile = { ...profile };
+        profileHistory[key] = profile;
+        persistProfileHistory();
+      }
+      const calculation = calculateDailyCalories(profile);
+      const day = foodHistory[key] || { meals: {} };
+      if (day.calorieTarget !== calculation.target) {
+        day.calorieTarget = calculation.target;
+        foodHistory[key] = day;
+        localStorage.setItem(foodStorageKey, JSON.stringify(foodHistory));
+      }
+      return profile;
     }
 
     function goalsFor(key) {
@@ -805,6 +970,10 @@
       if (name === 'goals') renderGoalsView();
       if (name === 'calendar') renderCalendar();
       if (name === 'food') refreshFoodView();
+      if (name === 'about') {
+        renderAboutView();
+        document.querySelector('#about-title').focus();
+      }
       if (name === 'settings') document.querySelector('#settings-title').focus();
     }
 
@@ -937,8 +1106,11 @@
     function renderGoalsView() {
       const goals = goalsFor(selectedDate);
       const isToday = selectedDate === todayKey;
+      const viewingCalendarDate = goalsReturnTo === 'calendar';
+      const historicalProfile = document.querySelector('#history-profile');
       const historicalFood = document.querySelector('#history-food');
-      historicalFood.hidden = goalsReturnTo !== 'calendar';
+      historicalProfile.hidden = !viewingCalendarDate;
+      historicalFood.hidden = !viewingCalendarDate;
       document.querySelector('#goal-rows').hidden = goals.length === 0;
       document.querySelector('#goals-date-label').textContent = isToday ? 'HOY' : formatDate(selectedDate);
       document.querySelector('#goals-back-label').textContent = goalsReturnTo === 'calendar' ? 'Volver al calendario' : 'Volver a Hoy';
@@ -952,7 +1124,80 @@
       document.querySelector('#limit-note').hidden = !isToday || goals.length < 3;
       renderGoalRows(goals, isToday);
       updateWater(goals);
-      if (!historicalFood.hidden) renderHistoricalFood(selectedDate);
+      if (viewingCalendarDate) {
+        renderHistoricalProfile(selectedDate);
+        renderHistoricalFood(selectedDate);
+      }
+    }
+
+    function renderHistoricalProfile(key) {
+      const profile = ensureDailyProfileSnapshot(key);
+      const empty = document.querySelector('#history-profile-empty');
+      const fields = document.querySelector('#history-profile-fields');
+      const factor = document.querySelector('#history-profile-factor');
+      fields.replaceChildren();
+      empty.hidden = Boolean(profile);
+      fields.hidden = !profile;
+      factor.hidden = !profile;
+      if (!profile) return;
+
+      const calculation = calculateDailyCalories(profile);
+      const activity = activityLevels.find((level) => level.id === profile.activity);
+      const values = [
+        ['Peso', `${profile.weight.toLocaleString('es-ES')} kg`],
+        ['Altura', `${profile.height} cm`],
+        ['Edad', `${profile.age} años`],
+        ['Actividad', activity.label],
+        ['Metabolismo basal', `${Math.round(calculation.basal).toLocaleString('es-ES')} kcal`],
+        ['Objetivo diario', `${calculation.target.toLocaleString('es-ES')} kcal`]
+      ];
+      for (const [label, value] of values) {
+        const item = document.createElement('div');
+        item.className = 'profile-field';
+        const name = document.createElement('span');
+        name.textContent = label;
+        const detail = document.createElement('strong');
+        detail.textContent = value;
+        item.append(name, detail);
+        fields.append(item);
+      }
+      factor.textContent = `Factor de actividad aplicado: × ${activity.factor}.`;
+    }
+
+    function updateAboutCalculation() {
+      const profile = normalizeProfile({
+        weight: document.querySelector('#about-weight').value,
+        height: document.querySelector('#about-height').value,
+        age: document.querySelector('#about-age').value,
+        activity: document.querySelector('#about-activity').value
+      });
+      const basal = document.querySelector('#about-basal');
+      const target = document.querySelector('#about-target');
+      const factorText = document.querySelector('#about-factor');
+      if (!profile) {
+        basal.textContent = 'Completa tu perfil';
+        target.textContent = 'Completa tu perfil';
+        factorText.textContent = 'Metabolismo basal = (10 × peso) + (6,25 × altura) − (5 × edad) + 5. Objetivo = metabolismo basal × factor de actividad.';
+        return;
+      }
+      const calculation = calculateDailyCalories(profile);
+      basal.textContent = `${Math.round(calculation.basal).toLocaleString('es-ES')} kcal`;
+      target.textContent = `${calculation.target.toLocaleString('es-ES')} kcal`;
+      factorText.textContent = `Factor de actividad: × ${calculation.factor}. El objetivo se redondea a calorías enteras.`;
+    }
+
+    function renderAboutView() {
+      const profile = ensureDailyProfileSnapshot(todayKey) || currentProfile;
+      document.querySelector('#about-date-label').textContent = `HOY · ${formatDate(todayKey)}`;
+      document.querySelector('#about-back-label').textContent = aboutReturnTo === 'food' ? 'Volver a alimentación' : 'Volver a Hoy';
+      document.querySelector('#about-weight').value = profile?.weight ?? '';
+      document.querySelector('#about-height').value = profile?.height ?? '';
+      document.querySelector('#about-age').value = profile?.age ?? '';
+      document.querySelector('#about-activity').value = profile?.activity ?? '';
+      document.querySelector('#about-save-status').textContent = profile
+        ? 'Tu perfil actual está guardado en este navegador.'
+        : 'Completa los datos para guardar tu perfil y calcular el objetivo diario.';
+      updateAboutCalculation();
     }
 
     function renderCalendar() {
@@ -980,6 +1225,7 @@
         const key = dateKey(day);
         const entries = goalsFor(key);
         const food = foodSummaryFor(key);
+        const profile = key <= today ? profileForDate(key) : null;
         const isToday = key === today;
         const isFuture = key > today;
         const button = document.createElement('button');
@@ -991,13 +1237,14 @@
         const descriptionParts = [];
         if (entries.length) descriptionParts.push(`${entries.length} objetivo${entries.length === 1 ? '' : 's'}, ${completed} cumplido${completed === 1 ? '' : 's'}`);
         if (food.meals.length) descriptionParts.push(`${food.meals.length} comida${food.meals.length === 1 ? '' : 's'}, ${food.total.toLocaleString('es-ES')} kcal`);
+        if (profile) descriptionParts.push('perfil About me');
         const description = descriptionParts.join('; ') || 'sin registros guardados';
         button.setAttribute('aria-label', `${formatDate(key)}, ${description}${isFuture ? ', fecha futura' : ''}`);
         const numberLabel = document.createElement('span');
         numberLabel.className = 'day-number';
         numberLabel.textContent = String(number);
         const indicator = document.createElement('span');
-        indicator.className = `calendar-indicator${entries.length || food.meals.length ? ' has-goals' : ''}`;
+        indicator.className = `calendar-indicator${entries.length || food.meals.length || profile ? ' has-goals' : ''}`;
         indicator.setAttribute('aria-hidden', 'true');
         button.append(numberLabel, indicator);
         button.addEventListener('click', () => {
@@ -1097,6 +1344,8 @@
     }
 
     function calorieTargetFor(key) {
+      const profile = profileForDate(key);
+      if (profile) return calculateDailyCalories(profile).target;
       const dayTarget = foodDay(key).calorieTarget;
       if (Number.isFinite(Number(dayTarget)) && Number(dayTarget) > 0) return Number(dayTarget);
       return key === todayKey ? Number(localStorage.getItem(calorieTargetKey)) || 0 : 0;
@@ -1114,9 +1363,8 @@
     function saveFoodMeal(key, mealId, meal) {
       const day = foodHistory[key] || { meals: {} };
       day.meals ||= {};
-      if (key === todayKey && !Number.isFinite(Number(day.calorieTarget)) && Number(localStorage.getItem(calorieTargetKey)) > 0) {
-        day.calorieTarget = Number(localStorage.getItem(calorieTargetKey));
-      }
+      const target = calorieTargetFor(key);
+      if (target > 0) day.calorieTarget = target;
       day.meals[mealId] = meal;
       foodHistory[key] = day;
       localStorage.setItem(foodStorageKey, JSON.stringify(foodHistory));
@@ -1214,7 +1462,7 @@
       const difference = document.querySelector('#food-difference');
       if (!target) {
         difference.className = 'calorie-difference neutral';
-        difference.textContent = 'Define tu objetivo diario para ver la diferencia.';
+        difference.textContent = 'Completa About me para calcular tu objetivo diario.';
       } else if (mealsTotal > target) {
         difference.className = 'calorie-difference over';
         difference.innerHTML = `Por encima del objetivo: <strong>+${(mealsTotal - target).toLocaleString('es-ES')} kcal</strong>`;
@@ -1224,6 +1472,14 @@
       } else {
         difference.className = 'calorie-difference neutral';
         difference.textContent = 'Has llegado exactamente a tu objetivo.';
+      }
+      const profile = profileForDate(foodDateKey);
+      const status = document.querySelector('#food-target-status');
+      if (profile) {
+        const activity = activityLevels.find((level) => level.id === profile.activity);
+        status.textContent = `Calculado con tu perfil de este día (factor de actividad × ${activity.factor}).`;
+      } else {
+        status.textContent = 'Completa About me para calcular el objetivo diario. Los objetivos antiguos se muestran si estaban guardados.';
       }
     }
 
@@ -1258,13 +1514,13 @@
     async function renderFoodView() {
       const sequence = ++foodRenderSequence;
       const renderDateKey = foodDateKey;
+      ensureDailyProfileSnapshot(renderDateKey);
       removeFoodPreviews();
       const dateInput = document.querySelector('#food-date');
       dateInput.value = renderDateKey;
       dateInput.max = todayKey;
       document.querySelector('#food-back-label').textContent = foodReturnTo === 'goals' ? 'Volver a este día' : 'Volver a Hoy';
       document.querySelector('#food-balance-date').textContent = renderDateKey === todayKey ? 'Hoy' : formatDate(renderDateKey);
-      document.querySelector('#food-target-input').value = calorieTargetFor(renderDateKey) || '';
       document.querySelector('#food-endpoint-input').value = localStorage.getItem(foodEndpointKey) || '';
       document.querySelector('#food-access-token-input').value = localStorage.getItem(foodAccessTokenKey) || '';
       document.querySelector('#food-next-day').disabled = renderDateKey >= todayKey;
@@ -1551,6 +1807,7 @@
       const previousToday = todayKey;
       todayKey = currentDate;
       if (foodDateKey === previousToday) foodDateKey = currentDate;
+      ensureDailyProfileSnapshot(todayKey);
       calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
       updateHomeStatus();
       if (currentView === 'goals') renderGoalsView();
@@ -1573,6 +1830,15 @@
       foodReturnTo = 'home';
       setView('food');
     });
+    document.querySelector('#open-about-me').addEventListener('click', () => {
+      aboutReturnTo = 'home';
+      setView('about');
+    });
+    document.querySelector('#food-open-about').addEventListener('click', () => {
+      aboutReturnTo = 'food';
+      setView('about');
+    });
+    document.querySelector('#about-back').addEventListener('click', () => setView(aboutReturnTo));
     document.querySelector('#food-back').addEventListener('click', () => setView(foodReturnTo));
     document.querySelector('#open-selected-day-food').addEventListener('click', () => {
       foodDateKey = selectedDate;
@@ -1590,27 +1856,28 @@
       foodDateKey = selected;
       refreshFoodView();
     });
-    document.querySelector('#food-target-form').addEventListener('submit', (event) => {
+    const aboutForm = document.querySelector('#about-me-form');
+    const updateAboutDraft = () => {
+      updateAboutCalculation();
+      document.querySelector('#about-save-status').textContent = 'Tienes cambios sin guardar.';
+    };
+    aboutForm.addEventListener('input', updateAboutDraft);
+    aboutForm.addEventListener('change', updateAboutDraft);
+    document.querySelector('#about-me-form').addEventListener('submit', (event) => {
       event.preventDefault();
-      const input = document.querySelector('#food-target-input');
-      const target = Number(input.value);
-      if (input.value && (!Number.isInteger(target) || target < 1 || target > 20000)) {
-        document.querySelector('#food-target-status').textContent = 'Introduce un objetivo entero entre 1 y 20.000 kcal.';
+      const profile = normalizeProfile({
+        weight: document.querySelector('#about-weight').value,
+        height: document.querySelector('#about-height').value,
+        age: document.querySelector('#about-age').value,
+        activity: document.querySelector('#about-activity').value
+      });
+      if (!profile) {
+        document.querySelector('#about-save-status').textContent = 'Revisa que todos los datos estén completos y dentro de los límites indicados.';
         return;
       }
-      if (foodDateKey === todayKey) {
-        if (input.value) localStorage.setItem(calorieTargetKey, String(target));
-        else localStorage.removeItem(calorieTargetKey);
-      }
-      const day = foodHistory[foodDateKey] || { meals: {} };
-      if (input.value) day.calorieTarget = target;
-      else delete day.calorieTarget;
-      foodHistory[foodDateKey] = day;
-      localStorage.setItem(foodStorageKey, JSON.stringify(foodHistory));
-      document.querySelector('#food-target-status').textContent = input.value
-        ? 'Objetivo diario guardado en este navegador.'
-        : 'Se ha eliminado el objetivo diario.';
-      renderFoodBalance();
+      saveDailyProfile(profile);
+      updateAboutCalculation();
+      document.querySelector('#about-save-status').textContent = 'Perfil guardado para hoy. Se conservará como el último cambio para los próximos días.';
     });
     document.querySelector('#food-endpoint-form').addEventListener('submit', (event) => {
       event.preventDefault();
@@ -1674,6 +1941,7 @@
 
     const storedTheme = localStorage.getItem('fonnyapp-theme');
     applyTheme(themeNames.has(storedTheme) ? storedTheme : 'sage');
+    ensureDailyProfileSnapshot(todayKey);
     updateHomeStatus();
     document.addEventListener('visibilitychange', refreshForNewDay);
     window.setInterval(refreshForNewDay, 60_000);
