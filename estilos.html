@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f5">
+  <title>Ideas de estilo - FonnyApp</title>
+  <style>
+    :root {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #202a35;
+      background: #f5f7f8;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: inherit; }
+    .intro {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 48px 20px 28px;
+      text-align: center;
+    }
+    .eyebrow {
+      color: #687482;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 10px 0; font-size: clamp(30px, 7vw, 44px); letter-spacing: -.04em; }
+    .intro p { margin: 0 auto; max-width: 570px; color: #687482; line-height: 1.55; }
+    .jump-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 22px;
+    }
+    .jump-links a {
+      padding: 9px 14px;
+      border: 1px solid #dfe4e9;
+      border-radius: 999px;
+      background: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .examples {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 18px;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 8px 18px 48px;
+    }
+    .example {
+      min-width: 0;
+      padding: 20px;
+      border: 1px solid #e3e7eb;
+      border-radius: 26px;
+      background: #fff;
+    }
+    .example-heading { margin: 0 0 5px; font-size: 18px; }
+    .example-description { min-height: 40px; margin: 0 0 15px; color: #6f7a86; font-size: 14px; line-height: 1.45; }
+    .screen {
+      --bg: #f2f6f1;
+      --surface: #fff;
+      --text: #24352e;
+      --muted: #78877e;
+      --accent: #527b62;
+      --soft: #e4eee5;
+      min-height: 425px;
+      overflow: hidden;
+      padding: 20px;
+      border: 1px solid color-mix(in srgb, var(--text) 9%, transparent);
+      border-radius: 22px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .screen.dark {
+      --bg: #111416;
+      --surface: #1d2224;
+      --text: #f4f5f3;
+      --muted: #a4adaa;
+      --accent: #c3f56a;
+      --soft: #303b29;
+    }
+    .screen.journal {
+      --bg: #faf4ed;
+      --surface: #fffdf9;
+      --text: #3a2f39;
+      --muted: #867986;
+      --accent: #9c6a8c;
+      --soft: #f1e5ef;
+    }
+    .screen.ios {
+      --bg: #f2f3f7;
+      --surface: #fff;
+      --text: #20232a;
+      --muted: #777e8d;
+      --accent: #2879e8;
+      --soft: #e5efff;
+    }
+    .screen-top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; }
+    .screen-top strong { color: var(--text); font-size: 13px; }
+    .screen h3 { margin: 20px 0 3px; font-size: 25px; letter-spacing: -.04em; }
+    .screen.journal h3 { font-family: Georgia, serif; font-weight: 500; }
+    .screen-subtitle { margin: 0; color: var(--muted); font-size: 13px; }
+    .score-card {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-top: 17px;
+      padding: 15px;
+      border-radius: 18px;
+      background: var(--surface);
+    }
+    .ring {
+      display: grid;
+      flex: 0 0 70px;
+      width: 70px;
+      height: 70px;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--accent) 0 72%, var(--soft) 72% 100%);
+    }
+    .ring::before {
+      display: grid;
+      width: 54px;
+      height: 54px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--surface);
+      content: "72";
+      font-size: 18px;
+      font-weight: 750;
+    }
+    .score-copy strong { display: block; font-size: 14px; }
+    .score-copy span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .section-label { margin: 18px 0 8px; font-size: 12px; font-weight: 750; }
+    .habit-list { overflow: hidden; border-radius: 16px; background: var(--surface); }
+    .habit {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-bottom: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+      font-size: 12px;
+    }
+    .habit:last-child { border-bottom: 0; }
+    .habit span:last-child { color: var(--accent); font-weight: 700; }
+    .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .day {
+      padding: 8px 2px;
+      border-radius: 11px;
+      background: var(--surface);
+      color: var(--muted);
+      text-align: center;
+      font-size: 10px;
+    }
+    .day b { display: block; margin-top: 4px; color: var(--text); font-size: 12px; }
+    .day.active { background: var(--accent); color: var(--bg); }
+    .day.active b { color: var(--bg); }
+    .note {
+      margin-top: 12px;
+      padding: 13px;
+      border-radius: 15px;
+      background: var(--soft);
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .note strong { display: block; margin-bottom: 4px; }
+    .choose {
+      display: inline-flex;
+      margin-top: 14px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      background: #edf1f4;
+      color: #25313d;
+      font-size: 13px;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    footer { padding: 0 20px 32px; color: #78828c; text-align: center; font-size: 12px; }
+    @media (max-width: 420px) {
+      .example { padding: 15px; }
+      .screen { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="intro">
+    <div class="eyebrow">FonnyApp · propuestas visuales</div>
+    <h1>Elige el estilo de tu diario</h1>
+    <p>Cuatro ideas para registrar objetivos, alimentación, deporte, intereses y una valoración diaria. Son muestras visuales; todavía no guardan datos.</p>
+    <nav class="jump-links" aria-label="Ir a un estilo">
+      <a href="#calma">1 · Calma</a>
+      <a href="#fitness">2 · Fitness</a>
+      <a href="#diario">3 · Diario</a>
+      <a href="#minimal">4 · Minimal</a>
+    </nav>
+  </header>
+
+  <main class="examples">
+    <article class="example" id="calma">
+      <h2 class="example-heading">1. Calma iOS</h2>
+      <p class="example-description">Marfil, verde salvia y menta: amable y equilibrado para revisar el día sin presión.</p>
+      <div class="screen">
+        <div class="screen-top"><strong>FonnyApp</strong><span>MIÉRCOLES, 15</span></div>
+        <h3>Buenos días</h3>
+        <p class="screen-subtitle">Un paso cada vez. ¿Cómo va tu día?</p>
+        <div class="score-card">
+          <div class="ring"></div>
+          <div class="score-copy"><strong>Buen ritmo</strong><span>4 de 6 objetivos completados</span></div>
+        </div>
+        <div class="section-label">HOY</div>
+        <div class="habit-list">
+          <div class="habit"><span>Agua · 6 vasos</span><span>✓</span></div>
+          <div class="habit"><span>Comida equilibrada</span><span>✓</span></div>
+          <div class="habit"><span>Movimiento · 30 min</span><span>En curso</span></div>
+          <div class="habit"><span>Leer o aprender</span><span>Por hacer</span></div>
+        </div>
+        <div class="section-label">ESTA SEMANA</div>
+        <div class="week">
+          <div class="day">L<b>12</b></div><div class="day">M<b>13</b></div><div class="day active">X<b>14</b></div>
+          <div class="day">J<b>15</b></div><div class="day">V<b>16</b></div><div class="day">S<b>17</b></div><div class="day">D<b>18</b></div>
+        </div>
+      </div>
+      <a class="choose" href="#calma">Me gusta este estilo</a>
+    </article>
+
+    <article class="example" id="fitness">
+      <h2 class="example-heading">2. Apple Fitness</h2>
+      <p class="example-description">Modo oscuro con acentos lima y coral: más energía, anillos y métricas destacadas.</p>
+      <div class="screen dark">
+        <div class="screen-top"><strong>FONNY</strong><span>MIÉ · 15</span></div>
+        <h3>Tu día, a tu ritmo</h3>
+        <p class="screen-subtitle">Los pequeños logros suman.</p>
+        <div class="score-card">
+          <div class="ring"></div>
+          <div class="score-copy"><strong>72 puntos</strong><span>Objetivo diario: 100</span></div>
+        </div>
+        <div class="section-label">ACTIVIDAD</div>
+        <div class="habit-list">
+          <div class="habit"><span>Movimiento</span><span>24 / 30 min</span></div>
+          <div class="habit"><span>Agua</span><span>6 / 8 vasos</span></div>
+          <div class="habit"><span>Descanso</span><span>7 h 40 min</span></div>
+        </div>
+        <div class="section-label">RACHA DE LA SEMANA</div>
+        <div class="week">
+          <div class="day">L<b>●</b></div><div class="day">M<b>●</b></div><div class="day active">X<b>●</b></div>
+          <div class="day">J<b>○</b></div><div class="day">V<b>○</b></div><div class="day">S<b>○</b></div><div class="day">D<b>○</b></div>
+        </div>
+        <div class="note"><strong>Tu foco de hoy</strong>Completa una sesión de movimiento y suma puntos.</div>
+      </div>
+      <a class="choose" href="#fitness">Me gusta este estilo</a>
+    </article>
+
+    <article class="example" id="diario">
+      <h2 class="example-heading">3. Diario personal</h2>
+      <p class="example-description">Crema, lavanda y melocotón: más íntimo, con espacio para escribir y valorar el día.</p>
+      <div class="screen journal">
+        <div class="screen-top"><strong>Mi diario</strong><span>15 DICIEMBRE</span></div>
+        <h3>Un día para recordar</h3>
+        <p class="screen-subtitle">Miércoles · ¿Qué ha sido importante hoy?</p>
+        <div class="note"><strong>Mi reflexión</strong>Hoy encontré un rato para mí y avancé con algo que me hacía ilusión.</div>
+        <div class="section-label">CÓMO ME CUIDÉ</div>
+        <div class="habit-list">
+          <div class="habit"><span>Alimentación</span><span>Muy bien</span></div>
+          <div class="habit"><span>Deporte</span><span>25 minutos</span></div>
+          <div class="habit"><span>Intereses</span><span>✓ Sí</span></div>
+        </div>
+        <div class="section-label">VALORACIÓN DEL DÍA</div>
+        <div class="score-card">
+          <div class="ring"></div>
+          <div class="score-copy"><strong>7,2 / 10</strong><span>Vas construyendo constancia</span></div>
+        </div>
+        <div class="section-label">DICIEMBRE</div>
+        <div class="week">
+          <div class="day">L<b>12</b></div><div class="day">M<b>13</b></div><div class="day active">X<b>14</b></div>
+          <div class="day">J<b>15</b></div><div class="day">V<b>16</b></div><div class="day">S<b>17</b></div><div class="day">D<b>18</b></div>
+        </div>
+      </div>
+      <a class="choose" href="#diario">Me gusta este estilo</a>
+    </article>
+
+    <article class="example" id="minimal">
+      <h2 class="example-heading">4. Minimal iOS</h2>
+      <p class="example-description">Blanco y azul iOS: orden claro, acceso rápido y poca decoración.</p>
+      <div class="screen ios">
+        <div class="screen-top"><strong>Hoy</strong><span>•••</span></div>
+        <h3>Mi día</h3>
+        <p class="screen-subtitle">Miércoles, 15 de diciembre</p>
+        <div class="score-card">
+          <div class="ring"></div>
+          <div class="score-copy"><strong>Progreso diario</strong><span>4 de 6 hábitos completados</span></div>
+        </div>
+        <div class="section-label">OBJETIVOS</div>
+        <div class="habit-list">
+          <div class="habit"><span>Alimentación</span><span>Completo</span></div>
+          <div class="habit"><span>Actividad física</span><span>24 min</span></div>
+          <div class="habit"><span>Tiempo para mí</span><span>Pendiente</span></div>
+        </div>
+        <div class="section-label">RESUMEN DE LA SEMANA</div>
+        <div class="week">
+          <div class="day">L<b>12</b></div><div class="day">M<b>13</b></div><div class="day active">X<b>14</b></div>
+          <div class="day">J<b>15</b></div><div class="day">V<b>16</b></div><div class="day">S<b>17</b></div><div class="day">D<b>18</b></div>
+        </div>
+        <div class="note"><strong>Valoración</strong>Hoy: 7,2 / 10 · Añadir una nota del día</div>
+      </div>
+      <a class="choose" href="#minimal">Me gusta este estilo</a>
+    </article>
+  </main>
+  <footer>Ejemplos de diseño para elegir la dirección visual de FonnyApp.</footer>
+</body>
+</html>
