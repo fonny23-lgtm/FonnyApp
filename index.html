@@ -757,6 +757,7 @@
             <h2 id="photo-options-title">Opciones de foto</h2>
             <button type="button" data-photo-action="select">Hacer/Seleccionar Foto</button>
             <button type="button" data-photo-action="delete">Borrar foto</button>
+            <button type="button" data-photo-action="cancel">Cancelar</button>
           </div>
         </dialog>
         <dialog class="coffee-dialog" id="coffee-dialog" aria-labelledby="coffee-dialog-title">
@@ -2324,6 +2325,11 @@
       button.addEventListener('click', async () => {
         const action = button.dataset.photoAction;
         const context = photoOptionsContext;
+        if (action === 'cancel') {
+          document.querySelector('#photo-options-dialog').close();
+          photoOptionsContext = null;
+          return;
+        }
         if (!context) {
           document.querySelector('#photo-options-dialog').close();
           return;
