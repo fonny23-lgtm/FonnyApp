@@ -11,7 +11,7 @@ FonnyApp es una página pública de GitHub Pages. **No pongas una clave de Gemin
    - `WORKER_ACCESS_TOKEN`: **secreto** largo y aleatorio, creado por ti. No lo publiques ni lo envíes a nadie.
    - `GEMINI_MODEL`: variable de texto con el identificador de un modelo Gemini Flash que esté disponible para tu clave y tenga cuota gratuita. Consulta [modelos](https://ai.google.dev/gemini-api/docs/models) y [precios/cuotas](https://ai.google.dev/gemini-api/docs/pricing).
 4. Copia la URL base que Cloudflare asignó al Worker (por ejemplo, `https://mi-worker.usuario.workers.dev`).
-5. Abre FonnyApp → **Alimentación** → **Configurar Food info (IA)**. Introduce esa URL base y el mismo `WORKER_ACCESS_TOKEN`, y guarda.
+5. Abre FonnyApp → **Ajustes** → **Conexión de IA**. Introduce la URL base y el mismo `WORKER_ACCESS_TOKEN`, y guarda. Esta conexión sirve tanto para Food info como para Info Sport.
 
 Food info acepta una o dos fotos, una descripción escrita con cantidades, o ambas. Toca uno de los espacios de foto (o una foto guardada) para abrir el selector del dispositivo y elegir entre hacer una foto con la cámara o seleccionar una de la galería; si ya hay una foto, también puedes borrarla. En los espacios vacíos aparece «Foto» debajo del signo +. El botón solo se habilita cuando la comida tiene al menos una foto o una descripción. La aplicación reduce el tamaño de las imágenes antes de guardarlas en IndexedDB. Fotos, descripciones, comidas, bebidas y resultados se guardan en el almacenamiento local del navegador. El calendario permite consultar por fecha las calorías, el objetivo diario y el detalle de cada comida. **Estos datos no se sincronizan con otros dispositivos.** Al usar Food info, las fotos y/o la descripción se envían a Google Gemini a través de tu Worker. La estimación puede ser inexacta; revísala antes de usarla.
 
@@ -21,7 +21,7 @@ Al cambiar o quitar una foto, o editar la descripción, se borra la estimación 
 
 En Inicio, abre **Actividad Física** para consultar el objetivo de calorías del día, las calorías de comidas y cafés, las calorías quemadas por ejercicio y el balance (`objetivo - comidas + ejercicio`). Añade hasta cinco fotos, una descripción o ambas; **Info Sport** estima cada actividad por separado y suma las calorías. Los datos se guardan por fecha en el almacenamiento local, y el calendario muestra el detalle histórico. Las estimaciones de calorías son aproximadas.
 
-Info Sport usa la misma URL y token que Food info y envía la solicitud a `/api/sport-info`. Para habilitarlo, vuelve a desplegar en Cloudflare la versión actual de `workers/food-info.js`; la versión previa del Worker solo reconoce `/api/food-info`. Las fotos, descripciones y registros permanecen en este navegador y no se sincronizan con otros dispositivos.
+Info Sport usa la misma URL y token que Food info y envía la solicitud a `/api/sport-info`. Configura esa conexión en **Ajustes → Conexión de IA**. Para habilitarlo, despliega en Cloudflare la versión actual de `workers/food-info.js`; la versión previa del Worker solo reconoce `/api/food-info`. Las fotos, descripciones y registros permanecen en este navegador y no se sincronizan con otros dispositivos.
 
 ## Café y estimación de cafeína
 

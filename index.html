@@ -588,10 +588,10 @@
     .ai-warning { margin: 12px 0; }
     .ai-setup-note { margin-top: 12px; }
     .ai-setup-note a { color: inherit; font-weight: 700; }
-    .ai-endpoint-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 11px; }
+    .ai-endpoint-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 11px; }
+    .ai-endpoint-form label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; font-weight: 650; }
     .ai-endpoint-form input { min-width: 0; min-height: 42px; padding: 0 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--text); }
-    .ai-endpoint-form #food-endpoint-input { grid-column: 1 / -1; }
-    .ai-endpoint-form button { min-height: 42px; padding: 0 12px; border: 0; border-radius: 11px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; }
+    .ai-endpoint-form button { min-height: 42px; justify-self: start; padding: 0 12px; border: 0; border-radius: 11px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; }
     .food-empty { color: var(--muted); font-size: 13px; line-height: 1.45; }
     @media (max-width: 390px) {
       .daily-goals-card, .calendar-card { gap: 10px; padding: 14px; }
@@ -848,17 +848,6 @@
             </div>
           </form>
         </dialog>
-        <details class="ai-setup-note">
-          <summary><strong>Configurar Food info (IA)</strong></summary>
-          <p>Recomendación: Gemini Flash mediante un Worker de Cloudflare (su nivel gratuito tiene límites). La clave de Google se guarda como secreto en el servidor y nunca en esta página pública. No actives facturación de Google si quieres limitarte al nivel gratuito.</p>
-          <p>Primero hay que crear una clave en <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer">Google AI Studio</a> y desplegar el archivo <code>workers/food-info.js</code> como Worker. Consulta los pasos de <code>README.md</code>. La cuota gratuita y los modelos disponibles dependen de Google y pueden cambiar.</p>
-          <form class="ai-endpoint-form" id="food-endpoint-form">
-            <input id="food-endpoint-input" type="url" inputmode="url" placeholder="https://tu-worker.workers.dev" aria-label="URL de tu Worker" autocomplete="url">
-            <input id="food-access-token-input" type="password" placeholder="Token de acceso" aria-label="Token de acceso de tu Worker" autocomplete="off">
-            <button type="submit">Guardar conexión</button>
-          </form>
-          <p class="save-note" id="food-endpoint-status" role="status">No guardes la clave de Google aquí; solo la URL pública del Worker.</p>
-        </details>
         <p class="footer-note">Las fotos y registros se guardan en este navegador y no se sincronizan con otros dispositivos.</p>
       </section>
 
@@ -903,7 +892,7 @@
         </article>
         <details class="ai-setup-note">
           <summary><strong>Configurar Info Sport (IA)</strong></summary>
-          <p>Info Sport usa la misma conexión segura de Food info. Configura la URL y el token del Worker en la sección Alimentación. El Worker debe tener publicada la ruta <code>/api/sport-info</code>.</p>
+          <p>Info Sport usa la misma conexión segura que Food info. Configura la URL y el token del Worker en <strong>Ajustes</strong>. El Worker debe tener publicada la ruta <code>/api/sport-info</code>.</p>
         </details>
         <p class="footer-note">Las fotos, descripciones y registros se guardan en este navegador y no se sincronizan con otros dispositivos.</p>
       </section>
@@ -953,7 +942,7 @@
       <section class="view" id="settings-view" aria-labelledby="settings-title" hidden>
         <button class="back-button view-back" id="settings-back" type="button"><span aria-hidden="true">←</span><span id="settings-back-label">Volver a Hoy</span></button>
         <h1 class="settings-title" id="settings-title" tabindex="-1">Ajustes</h1>
-        <p class="settings-intro">Personaliza los colores principales de FonnyApp. El cambio se aplica al instante.</p>
+        <p class="settings-intro">Personaliza FonnyApp y configura la conexión de IA compartida por Alimentación y Actividad Física.</p>
         <div class="card">
           <fieldset>
             <legend>Color de la app</legend>
@@ -977,6 +966,21 @@
             </div>
           </fieldset>
           <p class="save-note" id="theme-status" role="status">Tu preferencia se guarda en este navegador.</p>
+        </div>
+        <div class="section-heading"><h2>Conexión de IA</h2></div>
+        <div class="card">
+          <p>Food info e Info Sport usan el mismo Worker de Cloudflare. Configura aquí su URL base y el token de acceso. La clave de Google debe permanecer como secreto en Cloudflare; no la introduzcas en esta página.</p>
+          <p>El Worker debe tener desplegada la versión actual de <code>workers/food-info.js</code> para admitir tanto <code>/api/food-info</code> como <code>/api/sport-info</code>. Consulta los pasos de configuración en <code>README.md</code>.</p>
+          <form class="ai-endpoint-form" id="food-endpoint-form">
+            <label class="coffee-field" for="food-endpoint-input">URL base del Worker
+              <input id="food-endpoint-input" type="url" inputmode="url" placeholder="https://tu-worker.workers.dev" aria-label="URL base de tu Worker" autocomplete="url">
+            </label>
+            <label class="coffee-field" for="food-access-token-input">Token de acceso
+              <input id="food-access-token-input" type="password" placeholder="Token de acceso" aria-label="Token de acceso de tu Worker" autocomplete="off">
+            </label>
+            <button type="submit">Guardar conexión</button>
+          </form>
+          <p class="save-note" id="food-endpoint-status" role="status">La URL y el token se guardan en este navegador. No guardes aquí la clave de Google.</p>
         </div>
       </section>
     </main>
@@ -1213,7 +1217,15 @@
         renderAboutView();
         document.querySelector('#about-title').focus();
       }
-      if (name === 'settings') document.querySelector('#settings-title').focus();
+      if (name === 'settings') {
+        renderSettings();
+        document.querySelector('#settings-title').focus();
+      }
+    }
+
+    function renderSettings() {
+      document.querySelector('#food-endpoint-input').value = localStorage.getItem(foodEndpointKey) || '';
+      document.querySelector('#food-access-token-input').value = localStorage.getItem(foodAccessTokenKey) || '';
     }
 
     function statusIcon(kind) {
@@ -2293,8 +2305,6 @@
       dateInput.max = todayKey;
       document.querySelector('#food-back-label').textContent = foodReturnTo === 'goals' ? 'Volver a este día' : 'Volver a Hoy';
       document.querySelector('#food-balance-date').textContent = renderDateKey === todayKey ? 'Hoy' : formatDate(renderDateKey);
-      document.querySelector('#food-endpoint-input').value = localStorage.getItem(foodEndpointKey) || '';
-      document.querySelector('#food-access-token-input').value = localStorage.getItem(foodAccessTokenKey) || '';
       document.querySelector('#food-next-day').disabled = renderDateKey >= todayKey;
       const list = document.querySelector('#meal-list');
       list.replaceChildren();
@@ -2766,10 +2776,7 @@
         return;
       }
       if (!endpoint || !accessToken) {
-        document.querySelector('.ai-setup-note').open = true;
-        document.querySelector('#food-endpoint-status').textContent = 'Guarda primero la URL del Worker y el token de acceso en la sección Alimentación.';
-        document.querySelector('#food-endpoint-status').className = 'save-note error';
-        status.textContent = 'Falta configurar la conexión segura con la IA. Configúrala en Alimentación.';
+        status.textContent = 'Falta configurar la conexión segura con la IA. Abre Ajustes generales para guardar la URL y el token del Worker.';
         status.className = 'meal-status error';
         return;
       }
@@ -2848,10 +2855,7 @@
         return;
       }
       if (!endpoint || !accessToken) {
-        document.querySelector('.ai-setup-note').open = true;
-        document.querySelector('#food-endpoint-status').textContent = 'Guarda primero la URL del Worker y el token de acceso que configuraste en Cloudflare.';
-        document.querySelector('#food-endpoint-status').className = 'save-note error';
-        status.textContent = 'Falta configurar la conexión segura con la IA. Consulta “Configurar Food info (IA)” abajo.';
+        status.textContent = 'Falta configurar la conexión segura con la IA. Abre Ajustes generales para guardar la URL y el token del Worker.';
         status.className = 'meal-status error';
         return;
       }
