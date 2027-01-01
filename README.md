@@ -23,6 +23,10 @@ En Inicio, abre **Actividad Física** para consultar el objetivo de calorías de
 
 Info Sport usa la misma URL y token que Food info y envía la solicitud a `/api/sport-info`. Configura esa conexión en **Ajustes → Conexión de IA**. Para habilitarlo, despliega en Cloudflare la versión actual de `workers/food-info.js`; la versión previa del Worker solo reconoce `/api/food-info`. Las fotos, descripciones y registros permanecen en este navegador y no se sincronizan con otros dispositivos.
 
+## Ayuno intermitente
+
+En Inicio, abre **Ayuno intermitente** para fijar el fin de la última comida y el comienzo de la siguiente con los selectores de fecha y hora del dispositivo. El objetivo inicial es 16 h de ayuno, 8 h de comida y 0,50 h de margen; se conserva en este navegador hasta cambiarlo manualmente. Cada intervalo se guarda por fecha de inicio. El resultado compara las horas transcurridas con `horas_ayuno - margen`; **Resetear horas** borra el intervalo seleccionado sin cambiar el objetivo. La gráfica muestra las primeras 24 h desde el inicio del ayuno y fases fisiológicas orientativas.
+
 ## Café y estimación de cafeína
 
 En **Alimentación**, la tarjeta **Cafeína** permite registrar cafés por día, tipo, talla, leche, bolsitas de azúcar y hora. Las calorías M usan el punto medio de los rangos aproximados indicados; los factores de leche con rango también usan su punto medio. Cada bolsita añade 32 kcal. El registro y las últimas opciones elegidas se guardan solo en el almacenamiento local de este navegador.

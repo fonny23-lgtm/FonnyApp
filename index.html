@@ -515,11 +515,22 @@
     .food-info-button { border-color: var(--accent); background: var(--accent); color: #fff; }
     .food-info-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
     .activity-icon { background: var(--tint); color: var(--accent); font-size: 26px; }
+    .fasting-icon { background: var(--tint); color: var(--accent); font-size: 25px; }
     .activity-calorie-balance { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .activity-balance-negative { background: #fff0ef; color: #b42318; font-weight: 780; }
     .activity-balance-positive { background: #eaf6ed; color: #237a3b; font-weight: 780; }
     .activity-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .activity-photo-grid .photo-slot { min-height: 112px; }
+    .fasting-entry-fields, .fasting-goal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .fasting-goal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .fasting-card-copy { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .fasting-result { margin: 12px 0 0; font-size: 16px; }
+    .fasting-result-achieved { color: #237a3b; font-weight: 780; }
+    .fasting-result-failed { color: #b42318; font-weight: 780; }
+    .fasting-chart-wrap { overflow-x: auto; margin-top: 12px; }
+    .fasting-chart { display: block; width: 100%; min-width: 700px; height: auto; }
+    .fasting-zone-legend { display: grid; gap: 8px; padding-left: 20px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .fasting-zone-legend strong { color: var(--text); }
     .meal-status { min-height: 18px; margin: 9px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
     .meal-status.error { color: #b42318; }
     .meal-status.success { color: var(--accent-strong); }
@@ -604,6 +615,8 @@
       .photo-slot { min-height: 112px; }
       .target-form input { width: 102px; }
       .activity-calorie-balance { gap: 8px; }
+      .fasting-goal-grid { grid-template-columns: 1fr; }
+      .fasting-entry-fields { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -655,6 +668,16 @@
             <span class="card-eyebrow">Comidas y calorías</span>
             <strong>Registrar alimentación</strong>
             <span>Guarda fotos y consulta una estimación nutricional.</span>
+          </span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </button>
+        <div class="section-heading"><h2>Ayuno intermitente</h2></div>
+        <button class="calendar-card food-card" id="open-fasting" type="button">
+          <span class="food-icon fasting-icon" aria-hidden="true">⏳</span>
+          <span class="card-copy">
+            <span class="card-eyebrow">Ayuno y ventana de comida</span>
+            <strong>Registrar ayuno intermitente</strong>
+            <span>Configura tu objetivo y registra el intervalo entre comidas.</span>
           </span>
           <span class="chevron" aria-hidden="true">›</span>
         </button>
@@ -897,6 +920,75 @@
         <p class="footer-note">Las fotos, descripciones y registros se guardan en este navegador y no se sincronizan con otros dispositivos.</p>
       </section>
 
+      <section class="view" id="fasting-view" aria-labelledby="fasting-title" hidden>
+        <button class="back-button view-back" id="fasting-back" type="button"><span aria-hidden="true">←</span><span>Volver a Hoy</span></button>
+        <p class="date-label">AYUNO INTERMITENTE</p>
+        <h1 id="fasting-title" tabindex="-1">Ayuno intermitente</h1>
+        <p class="subtitle">Registra cuándo terminó tu última comida y cuándo empieza la siguiente.</p>
+
+        <div class="section-heading"><h2>Objetivo de ayuno</h2></div>
+        <form class="card" id="fasting-goal-form">
+          <div class="fasting-goal-grid">
+            <label class="coffee-field" for="fasting-goal-hours">Ventana de ayuno (horas)
+              <input id="fasting-goal-hours" name="fastingHours" type="number" min="0.01" max="24" step="0.01" inputmode="decimal" required>
+            </label>
+            <label class="coffee-field" for="fasting-eating-hours">Ventana de comida (horas)
+              <input id="fasting-eating-hours" name="eatingHours" type="number" min="0.01" max="24" step="0.01" inputmode="decimal" required>
+            </label>
+            <label class="coffee-field" for="fasting-margin-hours">Margen (horas)
+              <input id="fasting-margin-hours" name="marginHours" type="number" min="0" max="24" step="0.01" inputmode="decimal" required>
+            </label>
+          </div>
+          <p class="fasting-card-copy" id="fasting-goal-summary" aria-live="polite"></p>
+          <div class="food-info-actions"><button class="food-info-button" type="submit">Guardar objetivo</button></div>
+          <p class="save-note" id="fasting-goal-status" role="status">El objetivo se conserva para los próximos días hasta que lo cambies.</p>
+        </form>
+
+        <div class="section-heading"><h2>Registrar intervalo</h2></div>
+        <form class="card" id="fasting-entry-form">
+          <div class="fasting-entry-fields">
+            <label class="coffee-field" for="fasting-start-date">Fecha de fin de la última comida
+              <input id="fasting-start-date" name="startDate" type="date" required>
+            </label>
+            <label class="coffee-field" for="fasting-start-time">Hora de fin de la última comida
+              <input id="fasting-start-time" name="startTime" type="time" step="60" required>
+            </label>
+            <label class="coffee-field" for="fasting-end-date">Fecha de comienzo de la siguiente comida
+              <input id="fasting-end-date" name="endDate" type="date" required>
+            </label>
+            <label class="coffee-field" for="fasting-end-time">Hora de comienzo de la siguiente comida
+              <input id="fasting-end-time" name="endTime" type="time" step="60" required>
+            </label>
+          </div>
+          <p class="fasting-card-copy">Las fechas usan el calendario del dispositivo y la hora su selector nativo (en iPhone, el selector de hora del sistema).</p>
+          <div class="food-info-actions">
+            <button class="food-info-button" type="submit">Guardar intervalo</button>
+            <button class="secondary-button" id="fasting-reset" type="button">Resetear horas</button>
+          </div>
+          <p class="meal-status" id="fasting-entry-status" role="status">Selecciona la fecha y hora de ambas comidas para calcular el intervalo.</p>
+        </form>
+
+        <section id="fasting-result-section" hidden>
+          <div class="section-heading"><h2>Resultado</h2></div>
+          <div class="card">
+            <p class="fasting-result" id="fasting-result" aria-live="polite"></p>
+            <p class="fasting-card-copy" id="fasting-interval-label"></p>
+          </div>
+          <div class="section-heading"><h2>Gráfica de 24 horas</h2></div>
+          <div class="card">
+            <p class="fasting-card-copy">El eje comienza al terminar la última comida. Los tramos coloreados muestran fases orientativas durante el ayuno registrado.</p>
+            <div class="fasting-chart-wrap"><svg class="fasting-chart" id="fasting-chart" viewBox="0 0 840 170" role="img"></svg></div>
+            <ul class="fasting-zone-legend">
+              <li><strong>0–4 h · DIGESTIÓN ACTIVA:</strong> digestión activa y pico inicial de glucosa/insulina.</li>
+              <li><strong>4–12 h · BAJADA INSULINA:</strong> bajada progresiva de insulina; el cuerpo utiliza más reservas de glucógeno.</li>
+              <li><strong>12–16+ h · QUEMA GRASAS:</strong> mayor movilización de grasas; el ritmo varía según actividad física, composición corporal y comida previa.</li>
+            </ul>
+            <p class="footer-note">Estas fases son referencias generales; pueden variar entre personas y no son una recomendación médica.</p>
+          </div>
+        </section>
+        <p class="footer-note">Los objetivos e intervalos se guardan en este navegador.</p>
+      </section>
+
       <section class="view" id="about-view" aria-labelledby="about-title" hidden>
         <button class="back-button view-back" id="about-back" type="button"><span aria-hidden="true">←</span><span id="about-back-label">Volver a Hoy</span></button>
         <p class="date-label" id="about-date-label">ABOUT ME</p>
@@ -1011,6 +1103,8 @@
     const foodEndpointKey = 'fonnyapp-food-endpoint-v1';
     const foodAccessTokenKey = 'fonnyapp-food-access-token-v1';
     const foodDatabaseName = 'fonnyapp-food-photos';
+    const fastingGoalStorageKey = 'fonnyapp-fasting-goal-v1';
+    const fastingHistoryStorageKey = 'fonnyapp-fasting-history-v1';
     const meals = [
       { id: 'breakfast', label: 'Desayuno' },
       { id: 'midmorning', label: 'Almuerzo' },
@@ -1064,6 +1158,7 @@
       calendar: document.querySelector('#calendar-view'),
       food: document.querySelector('#food-view'),
       activity: document.querySelector('#activity-view'),
+      fasting: document.querySelector('#fasting-view'),
       about: document.querySelector('#about-view'),
       settings: document.querySelector('#settings-view')
     };
@@ -1072,6 +1167,14 @@
     const goalHistory = storedGoals && typeof storedGoals === 'object' && !Array.isArray(storedGoals) ? storedGoals : {};
     const storedFood = JSON.parse(localStorage.getItem(foodStorageKey) || '{}');
     const foodHistory = storedFood && typeof storedFood === 'object' && !Array.isArray(storedFood) ? storedFood : {};
+    const defaultFastingGoal = { fastingHours: 16, eatingHours: 8, marginHours: 0.5 };
+    const storedFastingGoal = JSON.parse(localStorage.getItem(fastingGoalStorageKey) || 'null');
+    let fastingGoal = normalizeFastingGoal(storedFastingGoal) || defaultFastingGoal;
+    if (!normalizeFastingGoal(storedFastingGoal)) localStorage.setItem(fastingGoalStorageKey, JSON.stringify(fastingGoal));
+    const storedFastingHistory = JSON.parse(localStorage.getItem(fastingHistoryStorageKey) || '{}');
+    const fastingHistory = storedFastingHistory && typeof storedFastingHistory === 'object' && !Array.isArray(storedFastingHistory)
+      ? storedFastingHistory
+      : {};
     let currentProfile = normalizeProfile(JSON.parse(localStorage.getItem(profileStorageKey) || 'null'));
     const storedProfileHistory = JSON.parse(localStorage.getItem(profileHistoryStorageKey) || '{}');
     const profileHistory = {};
@@ -1096,6 +1199,7 @@
     }
     let foodDateKey = dateKey(new Date());
     let activityDateKey = dateKey(new Date());
+    let fastingEntryDate = dateKey(new Date());
     let foodDatabasePromise;
     let foodRenderSequence = 0;
     let activityRenderSequence = 0;
@@ -1107,6 +1211,7 @@
     let goalsReturnTo = 'home';
     let foodReturnTo = 'home';
     let activityReturnTo = 'home';
+    let fastingReturnTo = 'home';
     let aboutReturnTo = 'home';
     let settingsReturnTo = 'home';
     let currentView = 'home';
@@ -1126,6 +1231,25 @@
 
     function formatDate(key, options = { weekday: 'long', day: 'numeric', month: 'long' }) {
       return new Intl.DateTimeFormat('es-ES', options).format(dateFromKey(key));
+    }
+
+    function normalizeFastingGoal(goal) {
+      if (!goal || typeof goal !== 'object') return null;
+      const fastingHours = Number(goal.fastingHours);
+      const eatingHours = Number(goal.eatingHours);
+      const marginHours = Number(goal.marginHours);
+      if (!Number.isFinite(fastingHours) || fastingHours <= 0 || fastingHours > 24
+        || !Number.isFinite(eatingHours) || eatingHours <= 0 || eatingHours > 24
+        || !Number.isFinite(marginHours) || marginHours < 0 || marginHours > 24) return null;
+      return { fastingHours, eatingHours, marginHours };
+    }
+
+    function fastingDateTime(date, time) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return null;
+      const value = new Date(`${date}T${time}:00`);
+      if (!Number.isFinite(value.getTime()) || dateKey(value) !== date
+        || `${String(value.getHours()).padStart(2, '0')}:${String(value.getMinutes()).padStart(2, '0')}` !== time) return null;
+      return value;
     }
 
     function normalizeProfile(profile) {
@@ -1213,6 +1337,10 @@
       if (name === 'calendar') renderCalendar();
       if (name === 'food') refreshFoodView();
       if (name === 'activity') refreshActivityView();
+      if (name === 'fasting') {
+        renderFastingView();
+        document.querySelector('#fasting-title').focus();
+      }
       if (name === 'about') {
         renderAboutView();
         document.querySelector('#about-title').focus();
@@ -2562,6 +2690,130 @@
       renderFoodBalance();
     }
 
+    function fastingEntryFor(key) {
+      const entry = fastingHistory[key];
+      if (!entry || entry.startDate !== key) return null;
+      const start = fastingDateTime(entry.startDate, entry.startTime);
+      const end = fastingDateTime(entry.endDate, entry.endTime);
+      if (!start || !end || end <= start) return null;
+      return { startDate: entry.startDate, startTime: entry.startTime, endDate: entry.endDate, endTime: entry.endTime };
+    }
+
+    function formatFastingHours(value) {
+      return Number(value).toLocaleString('es-ES', { maximumFractionDigits: 2 });
+    }
+
+    function updateFastingGoalSummary() {
+      document.querySelector('#fasting-goal-summary').textContent =
+        `Ayuno objetivo: ${formatFastingHours(fastingGoal.fastingHours)} h de ayuno / ${formatFastingHours(fastingGoal.eatingHours)} h de comida (margen ${formatFastingHours(fastingGoal.marginHours)} h).`;
+    }
+
+    function renderFastingChart(entry, durationHours) {
+      const svg = document.querySelector('#fasting-chart');
+      const namespace = 'http://www.w3.org/2000/svg';
+      const xStart = 70;
+      const scale = 30;
+      const chartWidth = 24 * scale;
+      const fastingWidthHours = Math.min(durationHours, 24);
+      svg.replaceChildren();
+      svg.setAttribute('aria-label', `Gráfica de 24 horas desde el inicio del ayuno. Ayuno registrado: ${formatFastingHours(durationHours)} horas.`);
+
+      const addElement = (tag, attributes, text) => {
+        const element = document.createElementNS(namespace, tag);
+        for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
+        if (text) element.textContent = text;
+        svg.append(element);
+        return element;
+      };
+
+      addElement('title', {}, 'Intervalo de ayuno, ventana de comida y fases orientativas');
+      const fastingWidth = fastingWidthHours * scale;
+      if (fastingWidth > 0) {
+        addElement('rect', { x: xStart, y: 18, width: fastingWidth, height: 32, rx: 7, fill: '#dcefe1', stroke: '#5d9b6b' });
+        if (fastingWidth >= 54) {
+          addElement('text', { x: xStart + fastingWidth / 2, y: 39, 'text-anchor': 'middle', fill: '#235d35', 'font-size': 12, 'font-weight': 700 }, 'AYUNO');
+        }
+      }
+      const eatingX = xStart + fastingWidth;
+      const eatingWidth = chartWidth - fastingWidth;
+      if (eatingWidth > 0) {
+        addElement('rect', { x: eatingX, y: 18, width: eatingWidth, height: 32, rx: 7, fill: '#f8ebd3', stroke: '#cf9a43' });
+        if (eatingWidth >= 62) {
+          addElement('text', { x: eatingX + eatingWidth / 2, y: 39, 'text-anchor': 'middle', fill: '#765116', 'font-size': 12, 'font-weight': 700 }, 'COMIDA');
+        }
+      }
+
+      const phases = [
+        { start: 0, end: 4, label: 'DIGESTIÓN ACTIVA', fill: '#f6d5aa' },
+        { start: 4, end: 12, label: 'BAJADA INSULINA', fill: '#e9dcb5' },
+        { start: 12, end: fastingWidthHours, label: 'QUEMA GRASAS', fill: '#d4e5cf' }
+      ];
+      for (const phase of phases) {
+        const start = Math.min(phase.start, fastingWidthHours);
+        const end = Math.min(phase.end, fastingWidthHours);
+        if (end <= start) continue;
+        const width = (end - start) * scale;
+        addElement('rect', { x: xStart + start * scale, y: 66, width, height: 36, fill: phase.fill, stroke: '#fff', 'stroke-width': 1 });
+        if (width >= 65) {
+          addElement('text', { x: xStart + (start + end) / 2 * scale, y: 88, 'text-anchor': 'middle', fill: '#443d31', 'font-size': 10, 'font-weight': 700 }, phase.label);
+        }
+      }
+
+      addElement('line', { x1: xStart, y1: 126, x2: xStart + chartWidth, y2: 126, stroke: '#89938b', 'stroke-width': 1 });
+      for (let hour = 0; hour <= 24; hour += 4) {
+        const x = xStart + hour * scale;
+        addElement('line', { x1: x, y1: 122, x2: x, y2: 131, stroke: '#89938b', 'stroke-width': 1 });
+        addElement('text', { x, y: 149, 'text-anchor': 'middle', fill: '#58645b', 'font-size': 11 }, `${hour} h`);
+      }
+    }
+
+    function renderFastingResult(entry) {
+      const start = fastingDateTime(entry.startDate, entry.startTime);
+      const end = fastingDateTime(entry.endDate, entry.endTime);
+      const durationHours = (end.getTime() - start.getTime()) / 3_600_000;
+      const achieved = durationHours >= fastingGoal.fastingHours - fastingGoal.marginHours;
+      const result = document.querySelector('#fasting-result');
+      result.className = `fasting-result ${achieved ? 'fasting-result-achieved' : 'fasting-result-failed'}`;
+      result.textContent = `${formatFastingHours(durationHours)} h · ${achieved ? 'Achieved' : 'Failed'}`;
+      const dateTimeOptions = { dateStyle: 'medium', timeStyle: 'short' };
+      document.querySelector('#fasting-interval-label').textContent =
+        `${new Intl.DateTimeFormat('es-ES', dateTimeOptions).format(start)} – ${new Intl.DateTimeFormat('es-ES', dateTimeOptions).format(end)}`;
+      document.querySelector('#fasting-result-section').hidden = false;
+      renderFastingChart(entry, durationHours);
+    }
+
+    function renderFastingView() {
+      document.querySelector('#fasting-goal-hours').value = String(fastingGoal.fastingHours);
+      document.querySelector('#fasting-eating-hours').value = String(fastingGoal.eatingHours);
+      document.querySelector('#fasting-margin-hours').value = String(fastingGoal.marginHours);
+      updateFastingGoalSummary();
+
+      const startDate = document.querySelector('#fasting-start-date');
+      const startTime = document.querySelector('#fasting-start-time');
+      const endDate = document.querySelector('#fasting-end-date');
+      const endTime = document.querySelector('#fasting-end-time');
+      startDate.max = todayKey;
+      startDate.value = fastingEntryDate;
+      const entry = fastingEntryFor(fastingEntryDate);
+      endDate.min = fastingEntryDate;
+      if (entry) {
+        startTime.value = entry.startTime;
+        endDate.value = entry.endDate;
+        endTime.value = entry.endTime;
+        document.querySelector('#fasting-entry-status').textContent = 'Intervalo guardado para esta fecha.';
+        document.querySelector('#fasting-entry-status').className = 'meal-status success';
+        renderFastingResult(entry);
+      } else {
+        startTime.value = '';
+        endDate.value = fastingEntryDate;
+        endTime.value = '';
+        document.querySelector('#fasting-entry-status').textContent = 'Selecciona la fecha y hora de ambas comidas para calcular el intervalo.';
+        document.querySelector('#fasting-entry-status').className = 'meal-status';
+        document.querySelector('#fasting-result-section').hidden = true;
+        document.querySelector('#fasting-chart').replaceChildren();
+      }
+    }
+
     function renderActivityBalance() {
       const summary = physicalActivitySummaryFor(activityDateKey);
       document.querySelector('#activity-balance-date').textContent = activityDateKey === todayKey ? 'Hoy' : formatDate(activityDateKey);
@@ -2959,6 +3211,7 @@
       todayKey = currentDate;
       if (foodDateKey === previousToday) foodDateKey = currentDate;
       if (activityDateKey === previousToday) activityDateKey = currentDate;
+      if (fastingEntryDate === previousToday) fastingEntryDate = currentDate;
       ensureDailyProfileSnapshot(todayKey);
       calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
       updateHomeStatus();
@@ -2966,6 +3219,7 @@
       if (currentView === 'calendar') renderCalendar();
       if (currentView === 'food') refreshFoodView();
       if (currentView === 'activity') refreshActivityView();
+      if (currentView === 'fasting') renderFastingView();
     }
 
     document.querySelector('#open-today-goals').addEventListener('click', () => openGoals(todayKey, 'home'));
@@ -2983,6 +3237,11 @@
       foodReturnTo = 'home';
       setView('food');
     });
+    document.querySelector('#open-fasting').addEventListener('click', () => {
+      fastingEntryDate = todayKey;
+      fastingReturnTo = 'home';
+      setView('fasting');
+    });
     document.querySelector('#open-activity').addEventListener('click', () => {
       activityDateKey = todayKey;
       activityReturnTo = 'home';
@@ -2999,6 +3258,7 @@
     document.querySelector('#about-back').addEventListener('click', () => setView(aboutReturnTo));
     document.querySelector('#food-back').addEventListener('click', () => setView(foodReturnTo));
     document.querySelector('#activity-back').addEventListener('click', () => setView(activityReturnTo));
+    document.querySelector('#fasting-back').addEventListener('click', () => setView(fastingReturnTo));
     document.querySelector('#open-selected-day-food').addEventListener('click', () => {
       foodDateKey = selectedDate;
       foodReturnTo = 'goals';
@@ -3030,6 +3290,68 @@
       }
       activityDateKey = selected;
       refreshActivityView();
+    });
+    document.querySelector('#fasting-start-date').addEventListener('change', (event) => {
+      const selected = event.currentTarget.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(selected) || selected > todayKey) {
+        event.currentTarget.value = fastingEntryDate;
+        return;
+      }
+      fastingEntryDate = selected;
+      renderFastingView();
+    });
+    document.querySelector('#fasting-goal-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const goal = normalizeFastingGoal({
+        fastingHours: document.querySelector('#fasting-goal-hours').value,
+        eatingHours: document.querySelector('#fasting-eating-hours').value,
+        marginHours: document.querySelector('#fasting-margin-hours').value
+      });
+      const status = document.querySelector('#fasting-goal-status');
+      if (!goal) {
+        status.textContent = 'Introduce ventanas mayores que 0 y de hasta 24 horas, y un margen entre 0 y 24 horas.';
+        status.className = 'save-note error';
+        return;
+      }
+      fastingGoal = goal;
+      localStorage.setItem(fastingGoalStorageKey, JSON.stringify(fastingGoal));
+      updateFastingGoalSummary();
+      const entry = fastingEntryFor(fastingEntryDate);
+      if (entry) renderFastingResult(entry);
+      status.textContent = 'Objetivo guardado para los próximos días.';
+      status.className = 'save-note';
+    });
+    document.querySelector('#fasting-entry-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const startDate = document.querySelector('#fasting-start-date').value;
+      const startTime = document.querySelector('#fasting-start-time').value;
+      const endDate = document.querySelector('#fasting-end-date').value;
+      const endTime = document.querySelector('#fasting-end-time').value;
+      const start = fastingDateTime(startDate, startTime);
+      const end = fastingDateTime(endDate, endTime);
+      const status = document.querySelector('#fasting-entry-status');
+      if (!start || !end || end <= start) {
+        status.textContent = 'La fecha y hora de la siguiente comida deben ser posteriores al fin de la última comida.';
+        status.className = 'meal-status error';
+        return;
+      }
+      const entry = { startDate, startTime, endDate, endTime };
+      fastingHistory[startDate] = entry;
+      localStorage.setItem(fastingHistoryStorageKey, JSON.stringify(fastingHistory));
+      fastingEntryDate = startDate;
+      status.textContent = 'Intervalo guardado para esta fecha.';
+      status.className = 'meal-status success';
+      renderFastingResult(entry);
+    });
+    document.querySelector('#fasting-reset').addEventListener('click', () => {
+      if (!window.confirm('¿Resetear la fecha y hora de inicio y fin del ayuno seleccionado? El objetivo de ayuno se conservará.')) return;
+      delete fastingHistory[fastingEntryDate];
+      localStorage.setItem(fastingHistoryStorageKey, JSON.stringify(fastingHistory));
+      fastingEntryDate = todayKey;
+      renderFastingView();
+      const status = document.querySelector('#fasting-entry-status');
+      status.textContent = 'Fechas y horas restablecidas. El objetivo se mantiene.';
+      status.className = 'meal-status';
     });
     document.querySelector('#photo-options-dialog').addEventListener('close', () => {
       photoOptionsContext = null;
