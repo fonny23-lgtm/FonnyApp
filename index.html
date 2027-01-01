@@ -338,6 +338,19 @@
     .calendar-legend-dot.calories { background: #f0c341; }
     .calendar-legend-dot.fasting { background: #78c9f3; }
     .calendar-legend-dot.activity { background: #8b63c7; }
+    .calendar-chart-card { margin-top: 14px; }
+    .calendar-chart-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .calendar-chart-controls label { display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .calendar-chart-controls select { width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); padding: 8px 10px; }
+    .calendar-chart-settings { margin-top: 12px; }
+    .calendar-chart-settings summary { cursor: pointer; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .calendar-chart-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    .calendar-chart-settings-grid label { display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: 12px; }
+    .calendar-chart-settings-grid input { width: 100%; min-height: 38px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); padding: 6px 8px; }
+    .calendar-chart-settings-grid input[type="color"] { height: 38px; padding: 4px; }
+    .calendar-chart-wrap { margin-top: 12px; overflow-x: auto; border-radius: 12px; background: var(--surface); }
+    .calendar-chart { width: 100%; min-width: 520px; height: 230px; display: block; }
+    .calendar-chart-empty { margin: 12px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
     .calendar-empty { padding: 24px 10px; color: var(--muted); text-align: center; font-size: 13px; }
     .history-food[hidden] { display: none; }
     .history-food .calorie-balance { margin-top: 12px; }
@@ -828,6 +841,63 @@
             <span class="calendar-legend-item"><span class="calendar-legend-dot activity" aria-hidden="true"></span>Actividad registrada</span>
           </div>
         </div>
+        <div class="card calendar-chart-card">
+          <div class="section-heading"><h2>Gráfica</h2></div>
+          <div class="calendar-chart-controls">
+            <label for="calendar-chart-series">Serie
+              <select id="calendar-chart-series">
+                <option value="weight">Peso</option>
+                <option value="goalsDefined">Objetivos definidos</option>
+                <option value="goalsCompleted">Objetivos completados</option>
+                <option value="foodCalories">Calorías de alimentación</option>
+                <option value="activityCalories">Calorías de actividad física</option>
+                <option value="calorieDifference">Diferencia calórica</option>
+                <option value="fastingHours">Horas de ayuno</option>
+              </select>
+            </label>
+            <label for="calendar-chart-period">Periodo
+              <select id="calendar-chart-period">
+                <option value="month">Mes completo</option>
+                <option value="year">Año completo</option>
+              </select>
+            </label>
+          </div>
+          <details class="calendar-chart-settings">
+            <summary>Ajustes de la gráfica</summary>
+            <div class="calendar-chart-settings-grid">
+              <label for="calendar-chart-color-weight">Peso
+                <input id="calendar-chart-color-weight" data-calendar-chart-color="weight" type="color" value="#6a8f72">
+              </label>
+              <label for="calendar-chart-color-goalsDefined">Objetivos definidos
+                <input id="calendar-chart-color-goalsDefined" data-calendar-chart-color="goalsDefined" type="color" value="#7b9fd3">
+              </label>
+              <label for="calendar-chart-color-goalsCompleted">Objetivos completados
+                <input id="calendar-chart-color-goalsCompleted" data-calendar-chart-color="goalsCompleted" type="color" value="#2f9e62">
+              </label>
+              <label for="calendar-chart-color-foodCalories">Alimentación
+                <input id="calendar-chart-color-foodCalories" data-calendar-chart-color="foodCalories" type="color" value="#f0c341">
+              </label>
+              <label for="calendar-chart-color-activityCalories">Actividad física
+                <input id="calendar-chart-color-activityCalories" data-calendar-chart-color="activityCalories" type="color" value="#8b63c7">
+              </label>
+              <label for="calendar-chart-color-calorieDifference">Diferencia calórica
+                <input id="calendar-chart-color-calorieDifference" data-calendar-chart-color="calorieDifference" type="color" value="#d66f55">
+              </label>
+              <label for="calendar-chart-color-fastingHours">Ayuno
+                <input id="calendar-chart-color-fastingHours" data-calendar-chart-color="fastingHours" type="color" value="#78c9f3">
+              </label>
+              <label for="calendar-chart-start">Fecha inicial
+                <input id="calendar-chart-start" type="date">
+              </label>
+              <label for="calendar-chart-end">Fecha final
+                <input id="calendar-chart-end" type="date">
+              </label>
+              <button class="secondary-button" id="calendar-chart-reset-range" type="button">Restablecer fechas</button>
+            </div>
+          </details>
+          <div class="calendar-chart-wrap"><svg id="calendar-chart" class="calendar-chart" viewBox="0 0 720 230" role="img"></svg></div>
+          <p class="calendar-chart-empty" id="calendar-chart-empty" hidden>No hay datos para mostrar en este periodo.</p>
+        </div>
       </section>
 
       <section class="view" id="food-view" aria-labelledby="food-title" hidden>
@@ -1161,6 +1231,7 @@
     const fastingHistoryStorageKey = 'fonnyapp-fasting-history-v1';
     const fastingSelectedDateStorageKey = 'fonnyapp-fasting-selected-date-v1';
     const fastingPaletteStorageKey = 'fonnyapp-fasting-chart-colors-v1';
+    const calendarChartStorageKey = 'fonnyapp-calendar-chart-v1';
     const meals = [
       { id: 'breakfast', label: 'Desayuno' },
       { id: 'midmorning', label: 'Almuerzo' },
@@ -1293,6 +1364,44 @@
       : fastingHistory[todayKey]?.startDate === todayKey
         ? todayKey
         : savedFastingDates[savedFastingDates.length - 1] || todayKey;
+    const calendarChartSeriesIds = ['weight', 'goalsDefined', 'goalsCompleted', 'foodCalories', 'activityCalories', 'calorieDifference', 'fastingHours'];
+    const defaultCalendarChartPreferences = {
+      series: 'weight',
+      period: 'month',
+      startDate: '',
+      endDate: '',
+      colors: {
+        weight: '#6a8f72',
+        goalsDefined: '#7b9fd3',
+        goalsCompleted: '#2f9e62',
+        foodCalories: '#f0c341',
+        activityCalories: '#8b63c7',
+        calorieDifference: '#d66f55',
+        fastingHours: '#78c9f3'
+      }
+    };
+    function normalizeCalendarChartPreferences(saved) {
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return { ...defaultCalendarChartPreferences, colors: { ...defaultCalendarChartPreferences.colors } };
+      const validSeries = calendarChartSeriesIds.includes(saved.series) ? saved.series : defaultCalendarChartPreferences.series;
+      const validPeriod = saved.period === 'year' ? 'year' : 'month';
+      const validDate = (value) => typeof value === 'string' && (!value || /^\d{4}-\d{2}-\d{2}$/.test(value));
+      const colors = { ...defaultCalendarChartPreferences.colors };
+      if (saved.colors && typeof saved.colors === 'object') {
+        for (const id of calendarChartSeriesIds) {
+          if (typeof saved.colors[id] === 'string' && /^#[\da-f]{6}$/i.test(saved.colors[id])) colors[id] = saved.colors[id];
+        }
+      }
+      return {
+        series: validSeries,
+        period: validPeriod,
+        startDate: validDate(saved.startDate) ? saved.startDate : '',
+        endDate: validDate(saved.endDate) ? saved.endDate : '',
+        colors
+      };
+    }
+    let calendarChartPreferences = normalizeCalendarChartPreferences(
+      (() => { try { return JSON.parse(localStorage.getItem(calendarChartStorageKey)); } catch { return null; } })()
+    );
     let goalsReturnTo = 'home';
     let foodReturnTo = 'home';
     let activityReturnTo = 'home';
@@ -1684,6 +1793,153 @@
       updateAboutCalculation();
     }
 
+    function calendarChartSeriesInfo(series) {
+      return {
+        weight: { label: 'Peso', unit: 'kg', decimals: 1 },
+        goalsDefined: { label: 'Objetivos definidos', unit: 'objetivos', decimals: 0 },
+        goalsCompleted: { label: 'Objetivos completados', unit: 'objetivos', decimals: 0 },
+        foodCalories: { label: 'Calorías de alimentación', unit: 'kcal', decimals: 0 },
+        activityCalories: { label: 'Calorías de actividad física', unit: 'kcal', decimals: 0 },
+        calorieDifference: { label: 'Diferencia calórica', unit: 'kcal', decimals: 0 },
+        fastingHours: { label: 'Horas de ayuno', unit: 'h', decimals: 2 }
+      }[series] || { label: 'Peso', unit: 'kg', decimals: 1 };
+    }
+
+    function calendarChartValueFor(key, series) {
+      if (key > todayKey) return null;
+      if (series === 'weight') {
+        const profile = key <= todayKey ? profileForDate(key) : null;
+        return profile ? Number(profile.weight) : null;
+      }
+      if (series === 'goalsDefined') return goalsFor(key).length;
+      if (series === 'goalsCompleted') return goalsFor(key).filter((goal) => goal.completed).length;
+      const summary = physicalActivitySummaryFor(key);
+      if (series === 'foodCalories') return summary.foodTotal;
+      if (series === 'activityCalories') return summary.burned;
+      if (series === 'calorieDifference') return summary.balance === null ? null : summary.balance;
+      if (series === 'fastingHours') {
+        const entry = fastingEntryForCalendarDay(key);
+        if (!entry) return 0;
+        const start = fastingDateTime(entry.startDate, entry.startTime);
+        const end = fastingDateTime(entry.endDate, entry.endTime);
+        if (!start || !end || end <= start) return 0;
+        return (end.getTime() - start.getTime()) / 3_600_000;
+      }
+      return null;
+    }
+
+    function saveCalendarChartPreferences() {
+      localStorage.setItem(calendarChartStorageKey, JSON.stringify(calendarChartPreferences));
+    }
+
+    function renderCalendarChart() {
+      const svg = document.querySelector('#calendar-chart');
+      const empty = document.querySelector('#calendar-chart-empty');
+      const namespace = 'http://www.w3.org/2000/svg';
+      const series = calendarChartPreferences.series;
+      const info = calendarChartSeriesInfo(series);
+      const period = calendarChartPreferences.period;
+      const selected = dateFromKey(selectedDate);
+      const startDate = period === 'month'
+        ? dateFromKey(`${selected.getFullYear()}-${String(selected.getMonth() + 1).padStart(2, '0')}-01`)
+        : new Date(selected.getFullYear(), 0, 1);
+      const endDate = period === 'month'
+        ? new Date(selected.getFullYear(), selected.getMonth() + 1, 0)
+        : new Date(selected.getFullYear(), 11, 31);
+
+      const settingStart = calendarChartPreferences.startDate;
+      const settingEnd = calendarChartPreferences.endDate;
+      if (settingStart) startDate.setTime(Math.max(startDate.getTime(), dateFromKey(settingStart).getTime()));
+      if (settingEnd) endDate.setTime(Math.min(endDate.getTime(), dateFromKey(settingEnd).getTime()));
+
+      const points = [];
+      for (let cursor = new Date(startDate); cursor <= endDate; cursor.setDate(cursor.getDate() + 1)) {
+        const key = dateKey(cursor);
+        points.push({ key, value: calendarChartValueFor(key, series) });
+      }
+      const numericPoints = points.filter((point) => point.value !== null && Number.isFinite(point.value));
+      svg.replaceChildren();
+      svg.setAttribute('aria-label', `${info.label} por ${period === 'month' ? 'mes' : 'año'} en ${period === 'month' ? selected.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }) : String(selected.getFullYear())}`);
+      if (!numericPoints.length) {
+        empty.hidden = false;
+        return;
+      }
+      empty.hidden = true;
+
+      let minValue = Math.min(0, ...numericPoints.map((point) => point.value));
+      let maxValue = Math.max(0, ...numericPoints.map((point) => point.value));
+      if (minValue === maxValue) {
+        if (maxValue === 0) maxValue = 1;
+        else if (minValue > 0) minValue = 0;
+        else maxValue = 0;
+      }
+      const range = maxValue - minValue;
+      const magnitude = range > 0 ? 10 ** Math.floor(Math.log10(range)) : 1;
+      const step = range / 5 / magnitude * magnitude;
+      const niceStep = step > 0 ? (step <= 0.2 ? 0.2 : step <= 0.5 ? 0.5 : step <= 1 ? 1 : step <= 2 ? 2 : step <= 5 ? 5 : step <= 10 ? 10 : 10 ** Math.ceil(Math.log10(step))) : 1;
+      minValue = Math.floor(minValue / niceStep) * niceStep;
+      maxValue = Math.ceil(maxValue / niceStep) * niceStep;
+      if (minValue === maxValue) maxValue = minValue + niceStep;
+
+      const add = (tag, attributes, text) => {
+        const element = document.createElementNS(namespace, tag);
+        for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
+        if (text !== undefined) element.textContent = text;
+        svg.append(element);
+        return element;
+      };
+      const plot = { left: 58, top: 18, right: 12, bottom: 42 };
+      plot.width = 720 - plot.left - plot.right;
+      plot.height = 230 - plot.top - plot.bottom;
+      const yScale = (value) => plot.top + (maxValue - value) / (maxValue - minValue) * plot.height;
+
+      add('text', { x: plot.left, y: 10, fill: '#58645b', 'font-size': 10, 'font-weight': 700 }, `${info.label} (${info.unit})`);
+      const tickCount = 5;
+      for (let index = 0; index <= tickCount; index += 1) {
+        const value = minValue + (maxValue - minValue) * index / tickCount;
+        const y = yScale(value);
+        add('line', { x1: plot.left, y1: y, x2: 720 - plot.right, y2: y, stroke: '#dfe5df', 'stroke-width': 1 });
+        const tickText = info.decimals === 0
+          ? String(Math.round(value))
+          : value.toLocaleString('es-ES', { maximumFractionDigits: info.decimals });
+        add('text', { x: plot.left - 8, y: y + 3, 'text-anchor': 'end', fill: '#58645b', 'font-size': 10 }, tickText);
+      }
+
+      const zeroY = yScale(0);
+      add('line', { x1: plot.left, y1: zeroY, x2: 720 - plot.right, y2: zeroY, stroke: '#89938b', 'stroke-width': 1 });
+      const slot = plot.width / Math.max(points.length, 1);
+      const barWidth = period === 'year'
+        ? Math.max(1, slot * 0.72)
+        : Math.max(4, Math.min(18, slot * 0.72));
+      for (let index = 0; index < points.length; index += 1) {
+        const point = points[index];
+        if (point.value === null || !Number.isFinite(point.value)) continue;
+        const x = plot.left + index * slot + (slot - barWidth) / 2;
+        const y = yScale(point.value);
+        const barTop = Math.min(y, zeroY);
+        const barHeight = Math.max(1, Math.abs(zeroY - y));
+        add('rect', {
+          x, y: barTop, width: barWidth, height: barHeight,
+          rx: period === 'month' ? 3 : 1,
+          fill: calendarChartPreferences.colors[series]
+        });
+        if (period === 'month' && (point.key.endsWith('-01') || point.key === selectedDate || index === 0 || index === points.length - 1)) {
+          const day = Number(point.key.slice(-2));
+          add('text', { x: x + barWidth / 2, y: 220, 'text-anchor': 'middle', fill: '#58645b', 'font-size': 9 }, String(day));
+        }
+      }
+      if (period === 'year') {
+        for (let month = 0; month < 12; month += 1) {
+          const first = new Date(selected.getFullYear(), month, 1);
+          const relativeIndex = points.findIndex((point) => point.key === dateKey(first));
+          if (relativeIndex < 0) continue;
+          const x = plot.left + (relativeIndex + 0.5) * slot;
+          add('text', { x, y: 220, 'text-anchor': 'middle', fill: '#58645b', 'font-size': 9 },
+            new Intl.DateTimeFormat('es-ES', { month: 'narrow' }).format(first).toUpperCase());
+        }
+      }
+    }
+
     function renderCalendar() {
       const year = calendarCursor.getFullYear();
       const month = calendarCursor.getMonth();
@@ -1774,6 +2030,7 @@
         });
         grid.append(button);
       }
+      renderCalendarChart();
     }
 
     function openFoodDatabase() {
@@ -3485,7 +3742,12 @@
     }
 
     function changeCalendarMonth(amount) {
-      calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + amount, 1);
+      const next = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + amount, 1);
+      const now = new Date();
+      if (next > new Date(now.getFullYear(), now.getMonth(), 1)) return;
+      calendarCursor = next;
+      const day = Math.min(dateFromKey(selectedDate).getDate(), new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate());
+      selectedDate = dateKey(new Date(next.getFullYear(), next.getMonth(), day));
       renderCalendar();
     }
 
@@ -3514,12 +3776,58 @@
     document.querySelector('#open-calendar').addEventListener('click', () => {
       selectedDate = todayKey;
       calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+      document.querySelector('#calendar-chart-series').value = calendarChartPreferences.series;
+      document.querySelector('#calendar-chart-period').value = calendarChartPreferences.period;
+      document.querySelectorAll('[data-calendar-chart-color]').forEach((input) => {
+        input.value = calendarChartPreferences.colors[input.dataset.calendarChartColor];
+      });
+      document.querySelector('#calendar-chart-start').value = calendarChartPreferences.startDate;
+      document.querySelector('#calendar-chart-end').value = calendarChartPreferences.endDate;
       setView('calendar');
+      renderCalendar();
     });
     document.querySelector('#goals-back').addEventListener('click', () => setView(goalsReturnTo));
     document.querySelector('#calendar-back').addEventListener('click', () => setView('home'));
     document.querySelector('#previous-month').addEventListener('click', () => changeCalendarMonth(-1));
     document.querySelector('#next-month').addEventListener('click', () => changeCalendarMonth(1));
+    document.querySelector('#calendar-chart-series').addEventListener('change', (event) => {
+      calendarChartPreferences.series = event.currentTarget.value;
+      saveCalendarChartPreferences();
+      renderCalendarChart();
+    });
+    document.querySelector('#calendar-chart-period').addEventListener('change', (event) => {
+      calendarChartPreferences.period = event.currentTarget.value;
+      saveCalendarChartPreferences();
+      renderCalendarChart();
+    });
+    document.querySelectorAll('[data-calendar-chart-color]').forEach((input) => {
+      input.addEventListener('input', (event) => {
+        calendarChartPreferences.colors[event.currentTarget.dataset.calendarChartColor] = event.currentTarget.value;
+        saveCalendarChartPreferences();
+        renderCalendarChart();
+      });
+    });
+    const updateCalendarChartDateRange = () => {
+      const startDate = document.querySelector('#calendar-chart-start').value;
+      const endDate = document.querySelector('#calendar-chart-end').value;
+      if (startDate && endDate && startDate > endDate) {
+        document.querySelector('#calendar-chart-end').value = startDate;
+      }
+      calendarChartPreferences.startDate = document.querySelector('#calendar-chart-start').value;
+      calendarChartPreferences.endDate = document.querySelector('#calendar-chart-end').value;
+      saveCalendarChartPreferences();
+      renderCalendarChart();
+    };
+    document.querySelector('#calendar-chart-start').addEventListener('change', updateCalendarChartDateRange);
+    document.querySelector('#calendar-chart-end').addEventListener('change', updateCalendarChartDateRange);
+    document.querySelector('#calendar-chart-reset-range').addEventListener('click', () => {
+      calendarChartPreferences.startDate = '';
+      calendarChartPreferences.endDate = '';
+      document.querySelector('#calendar-chart-start').value = '';
+      document.querySelector('#calendar-chart-end').value = '';
+      saveCalendarChartPreferences();
+      renderCalendarChart();
+    });
     document.querySelector('#open-food').addEventListener('click', () => {
       foodDateKey = todayKey;
       foodReturnTo = 'home';

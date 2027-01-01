@@ -37,6 +37,8 @@ La gráfica suma el nivel residual de todos los cafés: cada nueva dosis se aña
 
 La dosis de cafeína M usa valores medios aproximados por tipo (por ejemplo, 5 mg para descafeinado, 75 mg para soluble, 90 mg para espresso doble, 130 mg para americano/filtro, 72,5 mg para capuchino o latte y 137,5 mg para flat white); se escala por talla. Para tipos sin calorías indicadas (descafeinado, soluble y Cold Brew) se estiman 5 kcal para la bebida negra, antes de azúcar. En bebidas heladas con sirope y nata se usa 175 mg como aproximación. Son estimaciones orientativas y pueden variar según receta, marca y preparación.
 
+Debajo del calendario se puede mostrar una gráfica dinámica de barras para peso, objetivos definidos, objetivos completados, calorías de alimentación, calorías de actividad física, diferencia calórica y horas de ayuno. El periodo puede corresponder al mes o al año del día seleccionado. En Ajustes de la gráfica se puede elegir el color de la serie y limitar los datos mediante fecha inicial y fecha final.
+
 ## About me y objetivo diario
 
 En **About me** puedes guardar peso, altura, edad y nivel de actividad. El perfil se conserva de un día para otro y cada fecha mantiene su propia copia en el calendario; los cambios realizados hoy se aplican desde hoy en adelante. Alimentación calcula el metabolismo basal con `(10 × peso en kg) + (6,25 × altura en cm) − (5 × edad en años) + 5` y multiplica el resultado por el factor de actividad: sedentario `1,2`, ligera `1,375`, moderada `1,55`, alta `1,725` y muy alta `1,9`. El resultado se redondea a kcal enteras. El perfil y sus fechas se guardan localmente en este navegador.
