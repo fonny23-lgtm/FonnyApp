@@ -1697,7 +1697,7 @@
         const entries = goalsFor(key);
         const food = foodSummaryFor(key);
         const activity = physicalActivitySummaryFor(key);
-        const fasting = fastingEntryFor(key);
+        const fasting = fastingEntryForCalendarDay(key);
         const profile = key <= today ? profileForDate(key) : null;
         const isToday = key === today;
         const isFuture = key > today;
@@ -2178,7 +2178,7 @@
     }
 
     function renderHistoricalFasting(key) {
-      const entry = fastingEntryFor(key);
+      const entry = fastingEntryForCalendarDay(key);
       const empty = document.querySelector('#history-fasting-empty');
       const result = document.querySelector('#history-fasting-result');
       const interval = document.querySelector('#history-fasting-interval');
@@ -2833,6 +2833,15 @@
         goal: normalizeFastingGoal(entry.goal) || null,
         colors: normalizeFastingPalette(entry.colors) || null
       };
+    }
+
+    function fastingEntryForCalendarDay(key) {
+      const startDates = Object.keys(fastingHistory).sort().reverse();
+      for (const startDate of startDates) {
+        const entry = fastingEntryFor(startDate);
+        if (entry?.endDate === key) return entry;
+      }
+      return null;
     }
 
     function formatFastingHours(value) {
@@ -3510,7 +3519,8 @@
       setView('activity');
     });
     document.querySelector('#open-selected-day-fasting').addEventListener('click', () => {
-      fastingEntryDate = selectedDate;
+      const entry = fastingEntryForCalendarDay(selectedDate);
+      fastingEntryDate = entry ? entry.startDate : selectedDate;
       localStorage.setItem(fastingSelectedDateStorageKey, fastingEntryDate);
       fastingReturnTo = 'goals';
       setView('fasting');
