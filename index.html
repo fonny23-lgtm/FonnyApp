@@ -552,6 +552,9 @@
     .coffee-form-actions button { min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--accent-strong); font-size: 13px; font-weight: 680; cursor: pointer; }
     .coffee-form-actions button[type="submit"] { border-color: var(--accent); background: var(--accent); color: #fff; }
     .coffee-field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .food-description-section { display: grid; gap: 8px; margin-top: 11px; }
+    .food-description-field[hidden] { display: none; }
+    .food-description-input { width: 100%; min-height: 88px; padding: 10px 11px; resize: vertical; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; line-height: 1.45; }
     .ai-warning, .ai-setup-note { padding: 13px 15px; border-radius: 15px; background: var(--tint); color: var(--accent-strong); font-size: 12px; line-height: 1.5; }
     .ai-warning { margin: 12px 0; }
     .ai-setup-note { margin-top: 12px; }
@@ -715,7 +718,7 @@
         <button class="back-button view-back" id="food-back" type="button"><span aria-hidden="true">←</span><span id="food-back-label">Volver a Hoy</span></button>
         <p class="date-label">ALIMENTACIÓN</p>
         <h1 id="food-title">Mis comidas</h1>
-        <p class="subtitle">Registra las comidas, añade fotos y revisa una estimación de calorías.</p>
+        <p class="subtitle">Registra tus comidas con fotos o una descripción y revisa una estimación de calorías.</p>
         <div class="card date-picker-row">
           <button class="back-button" id="food-previous-day" type="button" aria-label="Día anterior">‹</button>
           <input id="food-date" type="date" aria-label="Día de alimentación">
@@ -734,7 +737,7 @@
           <p class="food-empty" id="food-target-status" role="status">Completa About me para calcular tu objetivo diario según tu metabolismo y actividad.</p>
           <button class="secondary-button food-profile-button" id="food-open-about" type="button">Editar About me</button>
         </div>
-        <p class="ai-warning">Al pulsar Food info, las dos fotos se envían a Google Gemini a través de tu Worker. Las calorías y cantidades son aproximadas, no un diagnóstico ni consejo médico; revísalas antes de usarlas.</p>
+        <p class="ai-warning">Al pulsar Food info, las fotos y/o la descripción de la comida se envían a Google Gemini a través de tu Worker. Las calorías y cantidades son aproximadas, no un diagnóstico ni consejo médico; revísalas antes de usarlas.</p>
         <div id="meal-list"></div>
         <dialog class="coffee-dialog" id="coffee-dialog" aria-labelledby="coffee-dialog-title">
           <form class="coffee-form" id="coffee-form">
@@ -1505,6 +1508,7 @@
       const meal = foodDay(key).meals?.[mealId];
       return {
         photos: Array.isArray(meal?.photos) ? meal.photos : [],
+        description: typeof meal?.description === 'string' ? meal.description.slice(0, 2000) : '',
         analysis: meal?.analysis || null,
         drinkCalories: Number.isFinite(Number(meal?.drinkCalories)) ? Number(meal.drinkCalories) : 0
       };
@@ -1522,7 +1526,7 @@
       const savedMeals = meals.map((mealInfo) => ({
         ...mealInfo,
         ...foodMeal(key, mealInfo.id)
-      })).filter((meal) => meal.photos.length || meal.analysis || meal.drinkCalories > 0);
+      })).filter((meal) => meal.photos.length || meal.description.trim() || meal.analysis || meal.drinkCalories > 0);
       const coffees = coffeeLogFor(key);
       const mealCalories = savedMeals.reduce((sum, meal) => sum + (Number(meal.analysis?.totalCalories) || 0) + meal.drinkCalories, 0);
       const coffeeCaloriesTotal = coffees.reduce((sum, coffee) => sum + coffeeCalories(coffee), 0);
@@ -1585,6 +1589,12 @@
         heading.append(title, amount);
         article.append(heading);
 
+        if (meal.description.trim()) {
+          const description = document.createElement('p');
+          description.className = 'history-food-description';
+          description.textContent = `Descripción: ${meal.description}`;
+          article.append(description);
+        }
         if (meal.analysis) {
           const description = document.createElement('p');
           description.className = 'history-food-description';
@@ -1608,6 +1618,11 @@
           const pending = document.createElement('p');
           pending.className = 'history-food-description';
           pending.textContent = `${meal.photos.length} foto${meal.photos.length === 1 ? '' : 's'} guardada${meal.photos.length === 1 ? '' : 's'} · Food info pendiente`;
+          article.append(pending);
+        } else if (meal.description.trim()) {
+          const pending = document.createElement('p');
+          pending.className = 'history-food-description';
+          pending.textContent = 'Descripción guardada · Food info pendiente';
           article.append(pending);
         }
         if (meal.drinkCalories) {
@@ -1964,8 +1979,8 @@
         }
         card.append(photoGrid);
 
-        const actions = document.createElement('div');
-        actions.className = 'photo-actions';
+        const photoActions = document.createElement('div');
+        photoActions.className = 'photo-actions';
         for (const source of ['camera', 'gallery']) {
           const input = document.createElement('input');
           input.type = 'file';
@@ -2008,14 +2023,61 @@
               status.className = 'meal-status error';
             }
           });
-          actions.append(button, input);
+          photoActions.append(button, input);
         }
+
+        card.append(photoActions);
+
+        const descriptionSection = document.createElement('div');
+        descriptionSection.className = 'food-description-section';
+        const descriptionToggle = document.createElement('button');
+        descriptionToggle.className = 'secondary-button food-description-toggle';
+        descriptionToggle.type = 'button';
+        descriptionToggle.textContent = 'Descripción comida';
+        descriptionToggle.setAttribute('aria-expanded', String(Boolean(meal.description.trim())));
+        descriptionToggle.setAttribute('aria-controls', `meal-description-${mealInfo.id}`);
+        const descriptionField = document.createElement('div');
+        descriptionField.className = 'food-description-field';
+        descriptionField.id = `meal-description-${mealInfo.id}`;
+        descriptionField.hidden = !meal.description.trim();
+        const descriptionInput = document.createElement('textarea');
+        descriptionInput.className = 'food-description-input';
+        descriptionInput.maxLength = 2000;
+        descriptionInput.rows = 3;
+        descriptionInput.placeholder = 'Describe lo que has comido y la cantidad aproximada. Por ejemplo: un plato de arroz con pollo, unos 250 g en total.';
+        descriptionInput.setAttribute('aria-label', `Descripción de ${mealInfo.label.toLowerCase()} y cantidad`);
+        descriptionInput.value = meal.description;
+        descriptionInput.addEventListener('input', () => {
+          meal.description = descriptionInput.value.slice(0, 2000);
+          meal.analysis = null;
+          saveFoodMeal(renderDateKey, mealInfo.id, meal);
+          analyze.disabled = !meal.photos.length && !meal.description.trim();
+          analyze.title = analyze.disabled ? 'Añade una foto o una descripción de la comida.' : '';
+          card.querySelector('.meal-results')?.remove();
+          mealTotal.textContent = `${(meal.drinkCalories || 0).toLocaleString('es-ES')} kcal`;
+          status.textContent = meal.photos.length || meal.description.trim()
+            ? 'Información lista. Pulsa Food info para estimar la comida.'
+            : 'Añade al menos una foto o una descripción para habilitar Food info.';
+          status.className = 'meal-status';
+          renderFoodBalance();
+        });
+        descriptionField.append(descriptionInput);
+        descriptionToggle.addEventListener('click', () => {
+          descriptionField.hidden = !descriptionField.hidden;
+          descriptionToggle.setAttribute('aria-expanded', String(!descriptionField.hidden));
+          if (!descriptionField.hidden) descriptionInput.focus();
+        });
+        descriptionSection.append(descriptionToggle, descriptionField);
+        card.append(descriptionSection);
+
+        const actions = document.createElement('div');
+        actions.className = 'photo-actions';
         const analyze = document.createElement('button');
         analyze.className = 'food-info-button';
         analyze.type = 'button';
         analyze.textContent = 'Food info';
-        analyze.disabled = meal.photos.length !== 2;
-        analyze.title = meal.photos.length !== 2 ? 'Añade exactamente 2 fotos para consultar Food info.' : '';
+        analyze.disabled = !meal.photos.length && !meal.description.trim();
+        analyze.title = analyze.disabled ? 'Añade una foto o una descripción de la comida.' : '';
         analyze.addEventListener('click', () => requestFoodAnalysis(renderDateKey, mealInfo.id, card, analyze));
         actions.append(analyze);
         card.append(actions);
@@ -2052,10 +2114,10 @@
         status.className = 'meal-status';
         status.setAttribute('role', 'status');
         status.textContent = meal.analysis
-          ? 'Estimación guardada. Si cambias una foto, tendrás que volver a consultar.'
-          : meal.photos.length === 2
-            ? 'Fotos listas. Pulsa Food info para analizarlas.'
-            : `Añade ${2 - meal.photos.length} foto${meal.photos.length === 1 ? '' : 's'} para habilitar Food info.`;
+          ? 'Estimación guardada. Si cambias las fotos o la descripción, tendrás que volver a consultar.'
+          : meal.photos.length || meal.description.trim()
+            ? 'Información lista. Pulsa Food info para estimar la comida.'
+            : 'Añade al menos una foto o una descripción para habilitar Food info.';
         card.append(status);
         renderFoodAnalysis(card, meal.analysis);
         list.append(card);
@@ -2099,8 +2161,8 @@
       const status = card.querySelector('.meal-status');
       const endpoint = localStorage.getItem(foodEndpointKey);
       const accessToken = localStorage.getItem(foodAccessTokenKey);
-      if (meal.photos.length !== 2) {
-        status.textContent = 'Añade exactamente 2 fotos para consultar Food info.';
+      if (!meal.photos.length && !meal.description.trim()) {
+        status.textContent = 'Añade al menos una foto o una descripción para consultar Food info.';
         status.className = 'meal-status error';
         return;
       }
@@ -2114,7 +2176,7 @@
       }
       button.disabled = true;
       button.textContent = 'Analizando…';
-      status.textContent = 'Enviando las dos fotos para estimar ingredientes y calorías…';
+      status.textContent = 'Enviando la información disponible para estimar ingredientes y calorías…';
       status.className = 'meal-status';
       try {
         const images = await Promise.all(meal.photos.map(async (photo) => {
@@ -2122,13 +2184,14 @@
           if (!blob) throw new Error('No se encuentra una de las fotos guardadas. Bórrala y vuelve a añadirla.');
           return { mimeType: photo.mimeType, data: await fileToBase64(blob) };
         }));
+        const description = meal.description.trim();
         const response = await fetch(`${endpoint}/api/food-info`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${accessToken}`
           },
-          body: JSON.stringify({ meal: mealInfo.label, images })
+          body: JSON.stringify({ meal: mealInfo.label, images, description })
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.error || `El servicio respondió con el error ${response.status}.`);

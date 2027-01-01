@@ -64,22 +64,39 @@ export default {
       return jsonResponse({ error: 'La petición no contiene un JSON válido.' }, 400, origin);
     }
 
-    if (typeof body.meal !== 'string' || body.meal.length > 40 || !Array.isArray(body.images) || body.images.length !== 2) {
-      return jsonResponse({ error: 'Indica el nombre de la comida y exactamente dos fotos.' }, 400, origin);
+    if (!body || typeof body !== 'object' ||
+        typeof body.meal !== 'string' || body.meal.length > 40 ||
+        !Array.isArray(body.images) || body.images.length > 2 ||
+        (body.description !== undefined && typeof body.description !== 'string')) {
+      return jsonResponse({ error: 'Indica el nombre de la comida, hasta dos fotos y una descripción válida.' }, 400, origin);
     }
     if (!body.images.every(isValidImage)) {
       return jsonResponse({ error: 'Las fotos deben ser JPEG, PNG o WebP válidas y no superar el límite de tamaño.' }, 400, origin);
     }
+    const description = (body.description || '').trim();
+    if (description.length > 2000) {
+      return jsonResponse({ error: 'La descripción no puede superar los 2.000 caracteres.' }, 400, origin);
+    }
+    if (!body.images.length && !description) {
+      return jsonResponse({ error: 'Añade al menos una foto o una descripción de la comida.' }, 400, origin);
+    }
 
     const prompt = [
-      `Analiza las dos fotos proporcionadas de una misma comida (${body.meal}).`,
-      'Pueden mostrar el mismo plato desde ángulos distintos: no cuentes dos veces la misma comida.',
-      'Estima los ingredientes visibles, la cantidad aproximada en gramos, mililitros o unidades y las kilocalorías de cada ingrediente.',
+      `Estima los ingredientes, cantidades y calorías de la comida ${body.meal}.`,
+      body.images.length
+        ? `Usa las ${body.images.length === 1 ? 'foto proporcionada' : 'dos fotos proporcionadas'} para identificar visualmente la comida y estimar las porciones.`
+        : '',
+      body.images.length === 2 ? 'Las dos fotos pueden mostrar el mismo plato desde ángulos distintos: no cuentes dos veces la misma comida.' : '',
+      description ? `Descripción aportada por el usuario: "${description}". Utilízala como contexto para los ingredientes y cantidades.` : '',
+      body.images.length && description
+        ? 'Combina lo que se ve en las fotos con la descripción; trata ambos datos como la misma comida y no sumes dos veces los mismos ingredientes.'
+        : '',
+      'Estima los ingredientes, la cantidad aproximada en gramos, mililitros o unidades y las kilocalorías de cada ingrediente.',
       'Suma las kilocalorías de los ingredientes para obtener el total de la comida.',
-      'No inventes precisión: si una cantidad no se puede deducir visualmente, indícala como estimación aproximada.',
+      'No inventes precisión: indica cantidades como estimaciones aproximadas cuando no se conozcan con exactitud.',
       'Devuelve exclusivamente un objeto JSON con esta forma: {"ingredients":[{"name":"nombre","quantity":"cantidad aproximada","calories":123}],"totalCalories":456}.',
       'Los valores calories y totalCalories deben ser números enteros no negativos. Usa un array vacío si no puedes identificar ingredientes.'
-    ].join(' ');
+    ].filter(Boolean).join(' ');
 
     let providerResponse;
     try {

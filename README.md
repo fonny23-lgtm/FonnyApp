@@ -13,7 +13,9 @@ FonnyApp es una página pública de GitHub Pages. **No pongas una clave de Gemin
 4. Copia la URL base que Cloudflare asignó al Worker (por ejemplo, `https://mi-worker.usuario.workers.dev`).
 5. Abre FonnyApp → **Alimentación** → **Configurar Food info (IA)**. Introduce esa URL base y el mismo `WORKER_ACCESS_TOKEN`, y guarda.
 
-El análisis requiere dos fotos por comida. La aplicación reduce su tamaño antes de guardarlas localmente en IndexedDB; las comidas, bebidas y resultados se guardan en el almacenamiento local del navegador. El calendario permite consultar por fecha las calorías, el objetivo diario y el detalle de Food info de cada comida. **Estos datos no se sincronizan con otros dispositivos.** Al usar Food info, las dos imágenes se envían a Google Gemini a través de tu Worker. La estimación visual de cantidades y calorías puede ser inexacta; revísala antes de usarla.
+Food info acepta una o dos fotos, una descripción escrita con cantidades, o ambas. El botón solo se habilita cuando la comida tiene al menos una foto o una descripción. La aplicación reduce el tamaño de las imágenes antes de guardarlas en IndexedDB. Fotos, descripciones, comidas, bebidas y resultados se guardan en el almacenamiento local del navegador. El calendario permite consultar por fecha las calorías, el objetivo diario y el detalle de cada comida. **Estos datos no se sincronizan con otros dispositivos.** Al usar Food info, las fotos y/o la descripción se envían a Google Gemini a través de tu Worker. La estimación puede ser inexacta; revísala antes de usarla.
+
+Al cambiar o quitar una foto, o editar la descripción, se borra la estimación anterior de esa comida; vuelve a pulsar Food info para generar una nueva. Si ya desplegaste el Worker en Cloudflare, copia y vuelve a desplegar la versión actualizada de `workers/food-info.js` para aceptar solicitudes con descripción y una o dos fotos.
 
 ## Café y estimación de cafeína
 
