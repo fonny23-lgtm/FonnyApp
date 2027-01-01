@@ -110,13 +110,15 @@ export default {
       ].filter(Boolean).join(' ')
       : [
         `Estima los ingredientes, cantidades y calorías de la comida ${body.meal}.`,
+        description
+          ? `Descripción del usuario (fuente explícita de los alimentos y cantidades ingeridos): "${description}". Debes incluir en la estimación cada alimento y cantidad que el usuario indique; no omitas ni sustituyas esos datos.`
+          : '',
         body.images.length
           ? `Usa las ${body.images.length === 1 ? 'foto proporcionada' : 'dos fotos proporcionadas'} para identificar visualmente la comida y estimar las porciones.`
           : '',
         body.images.length === 2 ? 'Las dos fotos pueden mostrar el mismo plato desde ángulos distintos: no cuentes dos veces la misma comida.' : '',
-        description ? `Descripción aportada por el usuario: "${description}". Utilízala como contexto para los ingredientes y cantidades.` : '',
         body.images.length && description
-          ? 'Combina lo que se ve en las fotos con la descripción; trata ambos datos como la misma comida y no sumes dos veces los mismos ingredientes.'
+          ? 'Combina ambas fuentes: la descripción determina qué se comió y las cantidades expresamente indicadas; usa las fotos para precisar visualmente el alimento, preparación y tamaño de las porciones, no para ignorar o contradecir cantidades explícitas. Si las fotos y el texto parecen diferir, prioriza el alimento y el número de porciones escritos por el usuario. Cuenta una sola vez lo que aparezca tanto en la descripción como en las fotos.'
           : '',
         'Estima los ingredientes, la cantidad aproximada en gramos, mililitros o unidades y las kilocalorías de cada ingrediente.',
         'Suma las kilocalorías de los ingredientes para obtener el total de la comida.',
