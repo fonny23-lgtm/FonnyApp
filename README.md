@@ -17,6 +17,12 @@ Food info acepta una o dos fotos, una descripción escrita con cantidades, o amb
 
 Al cambiar o quitar una foto, o editar la descripción, se borra la estimación anterior de esa comida; vuelve a pulsar Food info para generar una nueva. Si ya desplegaste el Worker en Cloudflare, copia y vuelve a desplegar la versión actualizada de `workers/food-info.js` para aceptar solicitudes con descripción y una o dos fotos.
 
+## Actividad física
+
+En Inicio, abre **Actividad Física** para consultar el objetivo de calorías del día, las calorías de comidas y cafés, las calorías quemadas por ejercicio y el balance (`objetivo - comidas + ejercicio`). Añade hasta cinco fotos, una descripción o ambas; **Info Sport** estima cada actividad por separado y suma las calorías. Los datos se guardan por fecha en el almacenamiento local, y el calendario muestra el detalle histórico. Las estimaciones de calorías son aproximadas.
+
+Info Sport usa la misma URL y token que Food info y envía la solicitud a `/api/sport-info`. Para habilitarlo, vuelve a desplegar en Cloudflare la versión actual de `workers/food-info.js`; la versión previa del Worker solo reconoce `/api/food-info`. Las fotos, descripciones y registros permanecen en este navegador y no se sincronizan con otros dispositivos.
+
 ## Café y estimación de cafeína
 
 En **Alimentación**, la tarjeta **Cafeína** permite registrar cafés por día, tipo, talla, leche, bolsitas de azúcar y hora. Las calorías M usan el punto medio de los rangos aproximados indicados; los factores de leche con rango también usan su punto medio. Cada bolsita añade 32 kcal. El registro y las últimas opciones elegidas se guardan solo en el almacenamiento local de este navegador.

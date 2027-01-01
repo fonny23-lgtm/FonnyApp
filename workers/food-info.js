@@ -33,6 +33,17 @@ function validResult(value) {
   );
 }
 
+function validSportResult(value) {
+  if (!value || !Array.isArray(value.activities) || value.activities.length > 20) return false;
+  return value.activities.every((activity) =>
+    activity
+    && typeof activity.type === 'string'
+    && activity.type.trim().length > 0
+    && Number.isFinite(activity.calories)
+    && activity.calories >= 0
+  );
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin');
@@ -44,7 +55,8 @@ export default {
     if (request.method !== 'POST') return jsonResponse({ error: 'Método no permitido.' }, 405, origin);
 
     const url = new URL(request.url);
-    if (url.pathname !== '/api/food-info') return jsonResponse({ error: 'Ruta no encontrada.' }, 404, origin);
+    const isSportInfo = url.pathname === '/api/sport-info';
+    if (!isSportInfo && url.pathname !== '/api/food-info') return jsonResponse({ error: 'Ruta no encontrada.' }, 404, origin);
     if (!env.GEMINI_API_KEY || !env.GEMINI_MODEL || !env.WORKER_ACCESS_TOKEN) {
       return jsonResponse({ error: 'Falta configurar GEMINI_API_KEY, GEMINI_MODEL o WORKER_ACCESS_TOKEN en el Worker.' }, 503, origin);
     }
@@ -53,8 +65,8 @@ export default {
     }
 
     const contentLength = Number(request.headers.get('Content-Length') || 0);
-    if (contentLength > 18_000_000) {
-      return jsonResponse({ error: 'Las imágenes son demasiado grandes. Reduce su tamaño e inténtalo otra vez.' }, 413, origin);
+    if (contentLength > 45_000_000) {
+      return jsonResponse({ error: 'La petición es demasiado grande. Reduce el tamaño o el número de fotos e inténtalo otra vez.' }, 413, origin);
     }
 
     let body;
@@ -65,10 +77,12 @@ export default {
     }
 
     if (!body || typeof body !== 'object' ||
-        typeof body.meal !== 'string' || body.meal.length > 40 ||
-        !Array.isArray(body.images) || body.images.length > 2 ||
+        (!isSportInfo && (typeof body.meal !== 'string' || body.meal.length > 40)) ||
+        !Array.isArray(body.images) || body.images.length > (isSportInfo ? 5 : 2) ||
         (body.description !== undefined && typeof body.description !== 'string')) {
-      return jsonResponse({ error: 'Indica el nombre de la comida, hasta dos fotos y una descripción válida.' }, 400, origin);
+      return jsonResponse({ error: isSportInfo
+        ? 'Indica hasta cinco fotos y una descripción válida.'
+        : 'Indica el nombre de la comida, hasta dos fotos y una descripción válida.' }, 400, origin);
     }
     if (!body.images.every(isValidImage)) {
       return jsonResponse({ error: 'Las fotos deben ser JPEG, PNG o WebP válidas y no superar el límite de tamaño.' }, 400, origin);
@@ -78,25 +92,38 @@ export default {
       return jsonResponse({ error: 'La descripción no puede superar los 2.000 caracteres.' }, 400, origin);
     }
     if (!body.images.length && !description) {
-      return jsonResponse({ error: 'Añade al menos una foto o una descripción de la comida.' }, 400, origin);
+      return jsonResponse({ error: isSportInfo
+        ? 'Añade al menos una foto o una descripción de actividad física.'
+        : 'Añade al menos una foto o una descripción de la comida.' }, 400, origin);
     }
 
-    const prompt = [
-      `Estima los ingredientes, cantidades y calorías de la comida ${body.meal}.`,
-      body.images.length
-        ? `Usa las ${body.images.length === 1 ? 'foto proporcionada' : 'dos fotos proporcionadas'} para identificar visualmente la comida y estimar las porciones.`
-        : '',
-      body.images.length === 2 ? 'Las dos fotos pueden mostrar el mismo plato desde ángulos distintos: no cuentes dos veces la misma comida.' : '',
-      description ? `Descripción aportada por el usuario: "${description}". Utilízala como contexto para los ingredientes y cantidades.` : '',
-      body.images.length && description
-        ? 'Combina lo que se ve en las fotos con la descripción; trata ambos datos como la misma comida y no sumes dos veces los mismos ingredientes.'
-        : '',
-      'Estima los ingredientes, la cantidad aproximada en gramos, mililitros o unidades y las kilocalorías de cada ingrediente.',
-      'Suma las kilocalorías de los ingredientes para obtener el total de la comida.',
-      'No inventes precisión: indica cantidades como estimaciones aproximadas cuando no se conozcan con exactitud.',
-      'Devuelve exclusivamente un objeto JSON con esta forma: {"ingredients":[{"name":"nombre","quantity":"cantidad aproximada","calories":123}],"totalCalories":456}.',
-      'Los valores calories y totalCalories deben ser números enteros no negativos. Usa un array vacío si no puedes identificar ingredientes.'
-    ].filter(Boolean).join(' ');
+    const prompt = isSportInfo
+      ? [
+        'Analiza las imágenes y/o la descripción de ejercicio proporcionadas por el usuario.',
+        body.images.length ? `Usa las ${body.images.length} foto${body.images.length === 1 ? '' : 's'} para identificar las actividades físicas.` : '',
+        description ? `Descripción aportada por el usuario: "${description}". Usa los tiempos, tipos e intensidad que indique.` : '',
+        body.images.length && description ? 'Combina las imágenes y la descripción, pero no cuentes dos veces una actividad que aparezca en ambas fuentes.' : '',
+        'Devuelve una entrada independiente por cada actividad distinta identificada, no una entrada por foto si varias fotos muestran la misma actividad.',
+        'Para cada actividad estima las calorías quemadas según el tipo, duración e intensidad indicados o visibles. Si faltan datos, haz una estimación razonable y aproximada; no inventes una duración específica.',
+        'Devuelve exclusivamente JSON con esta forma: {"activities":[{"type":"Running · 30 min","calories":250}]}.',
+        'Los valores calories deben ser números enteros no negativos. Usa un array vacío si no se puede identificar ninguna actividad.'
+      ].filter(Boolean).join(' ')
+      : [
+        `Estima los ingredientes, cantidades y calorías de la comida ${body.meal}.`,
+        body.images.length
+          ? `Usa las ${body.images.length === 1 ? 'foto proporcionada' : 'dos fotos proporcionadas'} para identificar visualmente la comida y estimar las porciones.`
+          : '',
+        body.images.length === 2 ? 'Las dos fotos pueden mostrar el mismo plato desde ángulos distintos: no cuentes dos veces la misma comida.' : '',
+        description ? `Descripción aportada por el usuario: "${description}". Utilízala como contexto para los ingredientes y cantidades.` : '',
+        body.images.length && description
+          ? 'Combina lo que se ve en las fotos con la descripción; trata ambos datos como la misma comida y no sumes dos veces los mismos ingredientes.'
+          : '',
+        'Estima los ingredientes, la cantidad aproximada en gramos, mililitros o unidades y las kilocalorías de cada ingrediente.',
+        'Suma las kilocalorías de los ingredientes para obtener el total de la comida.',
+        'No inventes precisión: indica cantidades como estimaciones aproximadas cuando no se conozcan con exactitud.',
+        'Devuelve exclusivamente un objeto JSON con esta forma: {"ingredients":[{"name":"nombre","quantity":"cantidad aproximada","calories":123}],"totalCalories":456}.',
+        'Los valores calories y totalCalories deben ser números enteros no negativos. Usa un array vacío si no puedes identificar ingredientes.'
+      ].filter(Boolean).join(' ');
 
     let providerResponse;
     try {
@@ -143,6 +170,18 @@ export default {
       result = JSON.parse(text);
     } catch {
       return jsonResponse({ error: 'Gemini no devolvió una estimación con formato válido. Inténtalo otra vez.' }, 502, origin);
+    }
+
+    if (isSportInfo) {
+      if (!validSportResult(result)) {
+        return jsonResponse({ error: 'La estimación de actividades de Gemini no tiene todos los datos esperados.' }, 502, origin);
+      }
+      return jsonResponse({
+        activities: result.activities.map((activity) => ({
+          type: activity.type.trim().slice(0, 120),
+          calories: Math.max(0, Math.round(activity.calories))
+        }))
+      }, 200, origin);
     }
 
     if (!validResult(result)) {
