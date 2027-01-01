@@ -542,11 +542,21 @@
     .coffee-entry-actions strong { font-size: 12px; white-space: nowrap; }
     .coffee-remove { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); font-size: 19px; cursor: pointer; }
     .coffee-chart-wrap { overflow-x: auto; margin: 12px -4px 0; }
-    .coffee-chart { display: block; width: 100%; min-width: 440px; height: auto; color: var(--muted); }
+    .coffee-chart { display: block; width: 1200px; max-width: none; height: auto; color: var(--muted); }
     .coffee-chart text { fill: currentColor; font: 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    .coffee-legend { display: flex; flex-wrap: wrap; gap: 7px 12px; margin: 7px 0 0; padding: 0; list-style: none; }
+    .coffee-chart-settings { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+    .coffee-chart-settings summary { color: var(--accent-strong); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .coffee-chart-settings-content { display: grid; gap: 12px; margin-top: 12px; }
+    .coffee-chart-setting { display: grid; gap: 7px; }
+    .coffee-chart-setting > strong { font-size: 12px; }
+    .coffee-chart-setting-controls { display: grid; grid-template-columns: minmax(0, 1fr) 68px; gap: 8px; }
+    .coffee-chart-setting select { min-width: 0; min-height: 40px; padding: 0 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: 12px; }
+    .coffee-chart-setting input[type="color"] { width: 68px; height: 40px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+    .coffee-legend { display: flex; flex-wrap: wrap; gap: 7px 12px; margin: 9px 0 0; padding: 0; list-style: none; }
     .coffee-legend li { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; }
-    .coffee-legend-mark { width: 9px; height: 9px; border-radius: 50%; }
+    .coffee-legend-mark { width: 20px; height: 0; border-top: 3px solid; }
+    .coffee-legend-mark.dotted { border-top-style: dotted; }
+    .coffee-legend-mark.dashed { border-top-style: dashed; }
     .coffee-note { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
     .coffee-dialog { width: min(100% - 28px, 460px); max-height: min(90vh, 760px); padding: 0; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--text); box-shadow: 0 18px 60px rgb(20 30 25 / 22%); }
     .coffee-dialog::backdrop { background: rgb(20 30 25 / 45%); }
@@ -913,6 +923,7 @@
     const goalStorageKey = 'fonnyapp-daily-goals-v1';
     const foodStorageKey = 'fonnyapp-food-log-v1';
     const coffeePreferencesKey = 'fonnyapp-coffee-preferences-v1';
+    const coffeeChartPreferencesKey = 'fonnyapp-coffee-chart-preferences-v1';
     const calorieTargetKey = 'fonnyapp-calorie-target-v1';
     const profileStorageKey = 'fonnyapp-about-me-v1';
     const profileHistoryStorageKey = 'fonnyapp-about-me-history-v1';
@@ -957,7 +968,7 @@
       { id: 'coconut', factor: 0.35 },
       { id: 'almond', factor: 0.25 }
     ];
-    const coffeeCurveColors = ['#527b62', '#397a8c', '#8063a1', '#b86449', '#a16c32', '#356f63', '#b24c69'];
+    const coffeeLineStyles = ['solid', 'dotted', 'dashed'];
     const activityLevels = [
       { id: 'sedentary', label: 'Sedentario (poco o nada de ejercicio)', factor: 1.2 },
       { id: 'light', label: 'Actividad ligera (ejercicio 1–3 días/semana)', factor: 1.375 },
@@ -1004,6 +1015,7 @@
     let foodDateKey = dateKey(new Date());
     let foodDatabasePromise;
     let foodRenderSequence = 0;
+    let coffeeChartSettingsOpen = false;
     let photoOptionsContext = null;
     const activePhotoUrls = new Set();
     let todayKey = dateKey(new Date());
@@ -1495,6 +1507,36 @@
 
     const coffeePreferences = readCoffeePreferences();
 
+    function readCoffeeChartPreferences() {
+      const defaults = {
+        threshold: 50,
+        aboveColor: '#527b62',
+        aboveStyle: 'solid',
+        belowColor: '#a4b3a8',
+        belowStyle: 'solid',
+        thresholdColor: '#b86449',
+        thresholdStyle: 'dotted'
+      };
+      try {
+        const saved = JSON.parse(localStorage.getItem(coffeeChartPreferencesKey) || '{}');
+        const validColor = (value) => typeof value === 'string' && /^#[\da-f]{6}$/i.test(value);
+        const validStyle = (value) => coffeeLineStyles.includes(value);
+        return {
+          threshold: saved.threshold === 25 ? 25 : 50,
+          aboveColor: validColor(saved.aboveColor) ? saved.aboveColor : defaults.aboveColor,
+          aboveStyle: validStyle(saved.aboveStyle) ? saved.aboveStyle : defaults.aboveStyle,
+          belowColor: validColor(saved.belowColor) ? saved.belowColor : defaults.belowColor,
+          belowStyle: validStyle(saved.belowStyle) ? saved.belowStyle : defaults.belowStyle,
+          thresholdColor: validColor(saved.thresholdColor) ? saved.thresholdColor : defaults.thresholdColor,
+          thresholdStyle: validStyle(saved.thresholdStyle) ? saved.thresholdStyle : defaults.thresholdStyle
+        };
+      } catch {
+        return defaults;
+      }
+    }
+
+    const coffeeChartPreferences = readCoffeeChartPreferences();
+
     function coffeeTypeFor(coffee) {
       return coffeeTypes.find((item) => item.id === coffee.type) || coffeeTypes[0];
     }
@@ -1838,87 +1880,213 @@
       });
       card.append(coffeeList);
 
-      if (coffees.length) {
-        const chartWrap = document.createElement('div');
-        chartWrap.className = 'coffee-chart-wrap';
-        const svgNamespace = 'http://www.w3.org/2000/svg';
-        const svg = document.createElementNS(svgNamespace, 'svg');
-        svg.classList.add('coffee-chart');
-        svg.setAttribute('viewBox', '0 0 700 300');
-        svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', 'Curvas estimadas de cafeína restante durante el día, en miligramos');
-        const plot = { left: 52, right: 680, top: 24, bottom: 250 };
-        const maximumDose = Math.max(...coffees.map(coffeeCaffeine));
-        const maximumMg = Math.max(50, Math.ceil(maximumDose / 50) * 50);
-        const addLine = (x1, y1, x2, y2, color, width = 1) => {
-          const line = document.createElementNS(svgNamespace, 'line');
-          line.setAttribute('x1', String(x1));
-          line.setAttribute('y1', String(y1));
-          line.setAttribute('x2', String(x2));
-          line.setAttribute('y2', String(y2));
-          line.setAttribute('stroke', color);
-          line.setAttribute('stroke-width', String(width));
-          svg.append(line);
-        };
-        const addText = (x, y, text, anchor = 'middle') => {
-          const label = document.createElementNS(svgNamespace, 'text');
-          label.setAttribute('x', String(x));
-          label.setAttribute('y', String(y));
-          label.setAttribute('text-anchor', anchor);
-          label.textContent = text;
-          svg.append(label);
-        };
-        for (let tick = 0; tick <= 4; tick += 1) {
-          const y = plot.bottom - (tick / 4) * (plot.bottom - plot.top);
-          const value = Math.round((maximumMg * tick) / 4);
-          addLine(plot.left, y, plot.right, y, 'currentColor', tick === 0 ? 1.2 : 0.45);
-          addText(plot.left - 8, y + 4, String(value), 'end');
-        }
-        for (const hour of [0, 6, 12, 18, 24]) {
-          const x = plot.left + (hour / 24) * (plot.right - plot.left);
-          addLine(x, plot.top, x, plot.bottom, 'currentColor', 0.45);
-          addText(x, plot.bottom + 18, `${String(hour).padStart(2, '0')}:00`);
-        }
-        addText(16, 15, 'mg', 'start');
-        addText((plot.left + plot.right) / 2, 291, 'Hora del día');
-        const legend = document.createElement('ul');
-        legend.className = 'coffee-legend';
-        coffees.forEach((coffee, index) => {
-          const points = [];
-          for (let step = 0; step <= 96; step += 1) {
-            const hour = step / 4;
-            const x = plot.left + (hour / 24) * (plot.right - plot.left);
-            const y = plot.bottom - (caffeineRemainingAt(coffee, hour) / maximumMg) * (plot.bottom - plot.top);
-            points.push(`${step ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`);
+      const settings = document.createElement('details');
+      settings.className = 'coffee-chart-settings';
+      settings.open = coffeeChartSettingsOpen;
+      settings.addEventListener('toggle', () => {
+        coffeeChartSettingsOpen = settings.open;
+      });
+      const settingsSummary = document.createElement('summary');
+      settingsSummary.textContent = 'Ajustes de la gráfica';
+      const settingsContent = document.createElement('div');
+      settingsContent.className = 'coffee-chart-settings-content';
+      const addChartSetting = (labelText, preferenceKey, inputType, options = []) => {
+        const setting = document.createElement('label');
+        setting.className = 'coffee-chart-setting';
+        const label = document.createElement('strong');
+        label.textContent = labelText;
+        const controls = document.createElement('div');
+        controls.className = 'coffee-chart-setting-controls';
+        let input;
+        if (inputType === 'select') {
+          input = document.createElement('select');
+          for (const [value, text] of options) {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = text;
+            input.append(option);
           }
+        } else {
+          input = document.createElement('input');
+          input.type = 'color';
+        }
+        input.value = String(coffeeChartPreferences[preferenceKey]);
+        input.setAttribute('aria-label', labelText);
+        input.addEventListener('change', () => {
+          coffeeChartPreferences[preferenceKey] = input.type === 'color'
+            ? input.value
+            : Number.isNaN(Number(input.value)) ? input.value : Number(input.value);
+          localStorage.setItem(coffeeChartPreferencesKey, JSON.stringify(coffeeChartPreferences));
+          refreshFoodView();
+        });
+        controls.append(input);
+        setting.append(label, controls);
+        settingsContent.append(setting);
+      };
+      settings.append(settingsSummary, settingsContent);
+      addChartSetting('Sensibilidad a la cafeína', 'threshold', 'select', [
+        ['50', 'Baja sensibilidad · 50 mg'],
+        ['25', 'Alta sensibilidad · 25 mg']
+      ]);
+      addChartSetting('Color sobre el umbral', 'aboveColor', 'color');
+      addChartSetting('Tipo sobre el umbral', 'aboveStyle', 'select', [
+        ['solid', 'Línea continua'],
+        ['dotted', 'Puntos'],
+        ['dashed', 'Guiones']
+      ]);
+      addChartSetting('Color bajo el umbral', 'belowColor', 'color');
+      addChartSetting('Tipo bajo el umbral', 'belowStyle', 'select', [
+        ['solid', 'Línea continua'],
+        ['dotted', 'Puntos'],
+        ['dashed', 'Guiones']
+      ]);
+      addChartSetting('Color de la línea del umbral', 'thresholdColor', 'color');
+      addChartSetting('Tipo de línea del umbral', 'thresholdStyle', 'select', [
+        ['solid', 'Línea continua'],
+        ['dotted', 'Puntos'],
+        ['dashed', 'Guiones']
+      ]);
+      card.append(settings);
+
+      const chartWrap = document.createElement('div');
+      chartWrap.className = 'coffee-chart-wrap';
+      const svgNamespace = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNamespace, 'svg');
+      svg.classList.add('coffee-chart');
+      svg.setAttribute('viewBox', '0 0 1200 315');
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', 'Nivel acumulado estimado de cafeína durante 24 horas, en miligramos');
+      const plot = { left: 52, right: 1170, top: 26, bottom: 252 };
+      const threshold = coffeeChartPreferences.threshold;
+      const caffeineAt = (hour) => coffees.reduce((sum, coffee) => sum + caffeineRemainingAt(coffee, hour), 0);
+      const sampleCount = 288;
+      const samples = Array.from({ length: sampleCount + 1 }, (_, step) => ({
+        hour: step * 24 / sampleCount,
+        mg: caffeineAt(step * 24 / sampleCount)
+      }));
+      const peakMg = Math.max(0, ...samples.map((sample) => sample.mg));
+      const maximumMg = Math.ceil(Math.max(50, threshold * 1.5, peakMg * 1.15) / 50) * 50;
+      const yFor = (mg) => plot.bottom - (mg / maximumMg) * (plot.bottom - plot.top);
+      const xFor = (hour) => plot.left + (hour / 24) * (plot.right - plot.left);
+      const addLine = (x1, y1, x2, y2, color, width = 1, dashArray = '') => {
+        const line = document.createElementNS(svgNamespace, 'line');
+        line.setAttribute('x1', String(x1));
+        line.setAttribute('y1', String(y1));
+        line.setAttribute('x2', String(x2));
+        line.setAttribute('y2', String(y2));
+        line.setAttribute('stroke', color);
+        line.setAttribute('stroke-width', String(width));
+        if (dashArray) line.setAttribute('stroke-dasharray', dashArray);
+        svg.append(line);
+      };
+      const addText = (x, y, text, anchor = 'middle') => {
+        const label = document.createElementNS(svgNamespace, 'text');
+        label.setAttribute('x', String(x));
+        label.setAttribute('y', String(y));
+        label.setAttribute('text-anchor', anchor);
+        label.textContent = text;
+        svg.append(label);
+      };
+      const dashArrayFor = (style) => ({
+        solid: '',
+        dotted: '1 6',
+        dashed: '8 6'
+      })[style];
+      for (let tick = 0; tick <= 4; tick += 1) {
+        const y = plot.bottom - (tick / 4) * (plot.bottom - plot.top);
+        const value = Math.round((maximumMg * tick) / 4);
+        addLine(plot.left, y, plot.right, y, 'currentColor', tick === 0 ? 1.2 : 0.45);
+        addText(plot.left - 8, y + 4, String(value), 'end');
+      }
+      for (const hour of [0, 3, 6, 9, 12, 15, 18, 21, 24]) {
+        const x = xFor(hour);
+        addLine(x, plot.top, x, plot.bottom, 'currentColor', 0.45);
+        addText(x, plot.bottom + 18, `${String(hour % 24).padStart(2, '0')}:00`);
+      }
+      addText(16, 15, 'mg', 'start');
+      addText((plot.left + plot.right) / 2, 305, 'Hora del día');
+      const thresholdY = yFor(threshold);
+      addLine(plot.left, thresholdY, plot.right, thresholdY, coffeeChartPreferences.thresholdColor, 2, dashArrayFor(coffeeChartPreferences.thresholdStyle));
+      addText(plot.right - 4, thresholdY - 6, `${threshold} mg`, 'end');
+
+      const now = new Date();
+      const currentHour = now.getHours() + now.getMinutes() / 60;
+      const currentX = xFor(currentHour);
+      addLine(currentX, plot.top, currentX, plot.bottom, 'currentColor', 1, '3 5');
+      addText(currentX, plot.top - 8, 'Ahora');
+      const points = samples.map((sample) => ({
+        x: xFor(sample.hour),
+        y: yFor(sample.mg),
+        mg: sample.mg
+      }));
+      const segments = { above: [], below: [] };
+      let segmentType = points[0].mg >= threshold ? 'above' : 'below';
+      let currentSegment = [points[0]];
+      for (let index = 1; index < points.length; index += 1) {
+        const previous = points[index - 1];
+        const point = points[index];
+        const nextType = point.mg >= threshold ? 'above' : 'below';
+        if (nextType === segmentType) {
+          currentSegment.push(point);
+          continue;
+        }
+        const ratio = (threshold - previous.mg) / (point.mg - previous.mg);
+        const crossing = {
+          x: previous.x + (point.x - previous.x) * ratio,
+          y: thresholdY,
+          mg: threshold
+        };
+        currentSegment.push(crossing);
+        segments[segmentType].push(currentSegment);
+        segmentType = nextType;
+        currentSegment = [crossing, point];
+      }
+      segments[segmentType].push(currentSegment);
+      for (const type of ['above', 'below']) {
+        const color = type === 'above' ? coffeeChartPreferences.aboveColor : coffeeChartPreferences.belowColor;
+        const style = type === 'above' ? coffeeChartPreferences.aboveStyle : coffeeChartPreferences.belowStyle;
+        for (const segment of segments[type]) {
           const path = document.createElementNS(svgNamespace, 'path');
-          const color = coffeeCurveColors[index % coffeeCurveColors.length];
-          path.setAttribute('d', points.join(' '));
+          path.setAttribute('d', segment.map((point, index) => `${index ? 'L' : 'M'}${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(' '));
           path.setAttribute('fill', 'none');
           path.setAttribute('stroke', color);
-          path.setAttribute('stroke-width', '2.5');
-          path.setAttribute('stroke-linecap', 'round');
+          path.setAttribute('stroke-width', '2.8');
+          path.setAttribute('stroke-linecap', style === 'dotted' ? 'round' : 'butt');
           path.setAttribute('stroke-linejoin', 'round');
+          if (dashArrayFor(style)) path.setAttribute('stroke-dasharray', dashArrayFor(style));
           svg.append(path);
-
-          const legendItem = document.createElement('li');
-          const marker = document.createElement('span');
-          marker.className = 'coffee-legend-mark';
-          marker.style.backgroundColor = color;
-          marker.setAttribute('aria-hidden', 'true');
-          const label = document.createElement('span');
-          label.textContent = `${coffee.time} · ${coffeeTypeFor(coffee).label} · ${coffeeCaffeine(coffee)} mg`;
-          legendItem.append(marker, label);
-          legend.append(legendItem);
-        });
-        chartWrap.append(svg);
-        card.append(chartWrap, legend);
-        const note = document.createElement('p');
-        note.className = 'coffee-note';
-        note.textContent = 'Estimación: subida lineal hasta el pico a los 45 min y después vida media de 5 h. Las curvas son aproximadas y usan valores medios de cafeína para cada tipo y talla.';
-        card.append(note);
+        }
       }
+      chartWrap.append(svg);
+      card.append(chartWrap);
+
+      const legend = document.createElement('ul');
+      legend.className = 'coffee-legend';
+      for (const [labelText, color, style] of [
+        ['Sobre el umbral', coffeeChartPreferences.aboveColor, coffeeChartPreferences.aboveStyle],
+        ['Bajo el umbral', coffeeChartPreferences.belowColor, coffeeChartPreferences.belowStyle],
+        [`Umbral · ${threshold} mg`, coffeeChartPreferences.thresholdColor, coffeeChartPreferences.thresholdStyle]
+      ]) {
+        const legendItem = document.createElement('li');
+        const marker = document.createElement('span');
+        marker.className = `coffee-legend-mark${style === 'solid' ? '' : ` ${style}`}`;
+        marker.style.borderTopColor = color;
+        marker.setAttribute('aria-hidden', 'true');
+        const label = document.createElement('span');
+        label.textContent = labelText;
+        legendItem.append(marker, label);
+        legend.append(legendItem);
+      }
+      card.append(legend);
+      const note = document.createElement('p');
+      note.className = 'coffee-note';
+      note.textContent = 'Desliza horizontalmente para recorrer las 24 horas; la hora actual aparece centrada al abrir. Cada café se suma a la cafeína que aún queda de las tomas anteriores. Modelo estimado: subida hasta el pico a los 45 min y vida media de 5 h.';
+      card.append(note);
       container.append(card);
+      requestAnimationFrame(() => {
+        const center = currentX;
+        chartWrap.scrollLeft = Math.max(0, Math.min(center - chartWrap.clientWidth / 2, chartWrap.scrollWidth - chartWrap.clientWidth));
+      });
     }
 
     async function renderFoodView() {
