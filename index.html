@@ -1017,7 +1017,7 @@
           </div>
           <div class="section-heading"><h2>Gráfica de 24 horas</h2></div>
           <div class="card">
-            <p class="fasting-card-copy">El eje comienza al terminar la última comida. Los tramos coloreados muestran fases orientativas durante el ayuno registrado.</p>
+            <p class="fasting-card-copy">El eje muestra las horas del día. El ayuno comienza a la hora registrada y sus tramos se dividen si cruzan medianoche.</p>
             <div class="fasting-chart-wrap"><svg class="fasting-chart" id="fasting-chart" viewBox="0 0 840 170" role="img"></svg></div>
             <ul class="fasting-zone-legend">
               <li><strong>0–4 h · DIGESTIÓN ACTIVA:</strong> digestión activa y pico inicial de glucosa/insulina.</li>
@@ -2196,7 +2196,7 @@
       const dateTimeOptions = { dateStyle: 'medium', timeStyle: 'short' };
       interval.textContent = `${new Intl.DateTimeFormat('es-ES', dateTimeOptions).format(start)} – ${new Intl.DateTimeFormat('es-ES', dateTimeOptions).format(end)}`;
       goalSummary.textContent = `Objetivo al guardar: ${formatFastingHours(goal.fastingHours)} h de ayuno, margen ${formatFastingHours(goal.marginHours)} h.`;
-      renderFastingChart(durationHours, document.querySelector('#history-fasting-chart'));
+      renderFastingChart(entry, durationHours, document.querySelector('#history-fasting-chart'));
       renderFastingPaletteReadout(document.querySelector('#history-fasting-colors'));
     }
 
@@ -2860,14 +2860,16 @@
       }
     }
 
-    function renderFastingChart(durationHours, svg = document.querySelector('#fasting-chart')) {
+    function renderFastingChart(entry, durationHours, svg = document.querySelector('#fasting-chart')) {
       const namespace = 'http://www.w3.org/2000/svg';
       const xStart = 70;
       const scale = 30;
       const chartWidth = 24 * scale;
+      const start = fastingDateTime(entry.startDate, entry.startTime);
+      const startHour = start.getHours() + start.getMinutes() / 60;
       const fastingWidthHours = Math.min(durationHours, 24);
       svg.replaceChildren();
-      svg.setAttribute('aria-label', `Gráfica de 24 horas desde el inicio del ayuno. Ayuno registrado: ${formatFastingHours(durationHours)} horas.`);
+      svg.setAttribute('aria-label', `Gráfica de horas del día desde 00:00 hasta 24:00. El ayuno empieza a las ${entry.startTime} y dura ${formatFastingHours(durationHours)} horas.`);
       const barColors = fastingPalette;
 
       const addElement = (tag, attributes, text) => {
@@ -2879,43 +2881,66 @@
       };
 
       addElement('title', {}, 'Intervalo de ayuno, ventana de comida y fases orientativas');
-      const fastingWidth = fastingWidthHours * scale;
-      if (fastingWidth > 0) {
-        addElement('rect', { x: xStart, y: 18, width: fastingWidth, height: 32, rx: 7, fill: barColors.fasting, stroke: '#fff' });
-        if (fastingWidth >= 54) {
-          addElement('text', { x: xStart + fastingWidth / 2, y: 39, 'text-anchor': 'middle', fill: fastingTextColor(barColors.fasting), 'font-size': 12, 'font-weight': 700 }, 'AYUNO');
+      const clockSegments = (startAt, length) => {
+        if (length <= 0) return [];
+        if (length >= 24) return [{ start: 0, end: 24 }];
+        const normalizedStart = ((startAt % 24) + 24) % 24;
+        const firstLength = Math.min(length, 24 - normalizedStart);
+        const segments = [{ start: normalizedStart, end: normalizedStart + firstLength }];
+        if (length > firstLength) segments.push({ start: 0, end: length - firstLength });
+        return segments;
+      };
+      const drawBar = (startAt, length, y, height, fill, label, fontSize, minLabelWidth) => {
+        const segments = clockSegments(startAt, length).map((segment) => ({
+          x: xStart + segment.start * scale,
+          width: (segment.end - segment.start) * scale
+        }));
+        for (const segment of segments) {
+          addElement('rect', { x: segment.x, y, width: segment.width, height, rx: 5, fill, stroke: '#fff', 'stroke-width': 1 });
         }
-      }
-      const eatingX = xStart + fastingWidth;
-      const eatingWidth = chartWidth - fastingWidth;
-      if (eatingWidth > 0) {
-        addElement('rect', { x: eatingX, y: 18, width: eatingWidth, height: 32, rx: 7, fill: barColors.eating, stroke: '#fff' });
-        if (eatingWidth >= 62) {
-          addElement('text', { x: eatingX + eatingWidth / 2, y: 39, 'text-anchor': 'middle', fill: fastingTextColor(barColors.eating), 'font-size': 12, 'font-weight': 700 }, 'COMIDA');
+        const widestSegment = segments.reduce((widest, segment) => segment.width > widest.width ? segment : widest, { x: 0, width: 0 });
+        if (widestSegment.width >= minLabelWidth) {
+          addElement('text', {
+            x: widestSegment.x + widestSegment.width / 2,
+            y: y + height / 2 + fontSize * 0.35,
+            'text-anchor': 'middle',
+            fill: fastingTextColor(fill),
+            'font-size': fontSize,
+            'font-weight': 700
+          }, label);
+        } else if (fontSize <= 10 && label.includes(' ') && widestSegment.width >= 65) {
+          const [firstLine, secondLine] = label.split(' ');
+          for (const [index, line] of [firstLine, secondLine].entries()) {
+            addElement('text', {
+              x: widestSegment.x + widestSegment.width / 2,
+              y: y + height / 2 + (index === 0 ? -1 : fontSize),
+              'text-anchor': 'middle',
+              fill: fastingTextColor(fill),
+              'font-size': fontSize,
+              'font-weight': 700
+            }, line);
+          }
         }
-      }
+      };
 
+      drawBar(startHour, fastingWidthHours, 18, 32, barColors.fasting, 'AYUNO', 12, 54);
+      const eatingHours = Math.max(0, 24 - fastingWidthHours);
+      if (eatingHours > 0) drawBar((startHour + durationHours) % 24, eatingHours, 18, 32, barColors.eating, 'COMIDA', 12, 62);
       const phases = [
-        { start: 0, end: 4, label: 'DIGESTIÓN ACTIVA', fill: barColors.digestion },
-        { start: 4, end: 12, label: 'BAJADA INSULINA', fill: barColors.insulin },
-        { start: 12, end: fastingWidthHours, label: 'QUEMA GRASAS', fill: barColors.fatBurn }
+        { start: 0, length: Math.min(4, fastingWidthHours), label: 'DIGESTIÓN ACTIVA', fill: barColors.digestion },
+        { start: 4, length: Math.max(0, Math.min(8, fastingWidthHours - 4)), label: 'BAJADA INSULINA', fill: barColors.insulin },
+        { start: 12, length: Math.max(0, fastingWidthHours - 12), label: 'QUEMA GRASAS', fill: barColors.fatBurn }
       ];
       for (const phase of phases) {
-        const start = Math.min(phase.start, fastingWidthHours);
-        const end = Math.min(phase.end, fastingWidthHours);
-        if (end <= start) continue;
-        const width = (end - start) * scale;
-        addElement('rect', { x: xStart + start * scale, y: 66, width, height: 36, fill: phase.fill, stroke: '#fff', 'stroke-width': 1 });
-        if (width >= 65) {
-          addElement('text', { x: xStart + (start + end) / 2 * scale, y: 88, 'text-anchor': 'middle', fill: fastingTextColor(phase.fill), 'font-size': 10, 'font-weight': 700 }, phase.label);
-        }
+        drawBar(startHour + phase.start, phase.length, 66, 36, phase.fill, phase.label, 10, 120);
       }
 
       addElement('line', { x1: xStart, y1: 126, x2: xStart + chartWidth, y2: 126, stroke: '#89938b', 'stroke-width': 1 });
       for (let hour = 0; hour <= 24; hour += 4) {
         const x = xStart + hour * scale;
         addElement('line', { x1: x, y1: 122, x2: x, y2: 131, stroke: '#89938b', 'stroke-width': 1 });
-        addElement('text', { x, y: 149, 'text-anchor': 'middle', fill: '#58645b', 'font-size': 11 }, `${hour} h`);
+        const clockLabel = hour === 24 ? '24:00' : `${String(hour).padStart(2, '0')}:00`;
+        addElement('text', { x, y: 149, 'text-anchor': 'middle', fill: '#58645b', 'font-size': 11 }, clockLabel);
       }
     }
 
@@ -2932,7 +2957,39 @@
       document.querySelector('#fasting-interval-label').textContent =
         `${new Intl.DateTimeFormat('es-ES', dateTimeOptions).format(start)} – ${new Intl.DateTimeFormat('es-ES', dateTimeOptions).format(end)} · Objetivo al guardar: ${formatFastingHours(resultGoal.fastingHours)} h, margen ${formatFastingHours(resultGoal.marginHours)} h`;
       document.querySelector('#fasting-result-section').hidden = false;
-      renderFastingChart(durationHours);
+      renderFastingChart(entry, durationHours);
+    }
+
+    function saveFastingDraftFromInputs() {
+      const startDate = document.querySelector('#fasting-start-date').value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return;
+      const entry = {
+        startDate,
+        startTime: document.querySelector('#fasting-start-time').value,
+        endDate: document.querySelector('#fasting-end-date').value,
+        endTime: document.querySelector('#fasting-end-time').value,
+        goal: { ...fastingGoal },
+        colors: { ...fastingPalette }
+      };
+      fastingHistory[startDate] = entry;
+      localStorage.setItem(fastingHistoryStorageKey, JSON.stringify(fastingHistory));
+      fastingEntryDate = startDate;
+
+      const start = fastingDateTime(entry.startDate, entry.startTime);
+      const end = fastingDateTime(entry.endDate, entry.endTime);
+      const status = document.querySelector('#fasting-entry-status');
+      if (start && end && end > start) {
+        status.textContent = 'Intervalo guardado automáticamente para esta fecha.';
+        status.className = 'meal-status success';
+        renderFastingResult(entry);
+      } else {
+        status.textContent = start && end
+          ? 'La fecha y hora de la siguiente comida deben ser posteriores al fin de la última comida.'
+          : 'Borrador guardado automáticamente. Completa la fecha y hora de ambas comidas.';
+        status.className = start && end ? 'meal-status error' : 'meal-status';
+        document.querySelector('#fasting-result-section').hidden = true;
+        document.querySelector('#fasting-chart').replaceChildren();
+      }
     }
 
     function renderFastingView() {
@@ -2952,21 +3009,28 @@
       const endTime = document.querySelector('#fasting-end-time');
       startDate.max = todayKey;
       startDate.value = fastingEntryDate;
+      const savedDraft = fastingHistory[fastingEntryDate];
       const entry = fastingEntryFor(fastingEntryDate);
       endDate.min = fastingEntryDate;
-      if (entry) {
-        startTime.value = entry.startTime;
-        endDate.value = entry.endDate;
-        endTime.value = entry.endTime;
-        document.querySelector('#fasting-entry-status').textContent = 'Intervalo guardado para esta fecha.';
-        document.querySelector('#fasting-entry-status').className = 'meal-status success';
-        renderFastingResult(entry);
+      if (savedDraft && typeof savedDraft === 'object' && !Array.isArray(savedDraft)) {
+        startTime.value = typeof savedDraft.startTime === 'string' ? savedDraft.startTime : '';
+        endDate.value = typeof savedDraft.endDate === 'string' ? savedDraft.endDate : fastingEntryDate;
+        endTime.value = typeof savedDraft.endTime === 'string' ? savedDraft.endTime : '';
       } else {
         startTime.value = '';
         endDate.value = fastingEntryDate;
         endTime.value = '';
-        document.querySelector('#fasting-entry-status').textContent = 'Selecciona la fecha y hora de ambas comidas para calcular el intervalo.';
-        document.querySelector('#fasting-entry-status').className = 'meal-status';
+      }
+      if (entry) {
+        document.querySelector('#fasting-entry-status').textContent = 'Intervalo guardado para esta fecha.';
+        document.querySelector('#fasting-entry-status').className = 'meal-status success';
+        renderFastingResult(entry);
+      } else {
+        const status = document.querySelector('#fasting-entry-status');
+        status.textContent = savedDraft
+          ? 'Borrador guardado automáticamente. Completa o corrige la fecha y hora de ambas comidas.'
+          : 'Selecciona la fecha y hora de ambas comidas para calcular el intervalo.';
+        status.className = 'meal-status';
         document.querySelector('#fasting-result-section').hidden = true;
         document.querySelector('#fasting-chart').replaceChildren();
       }
@@ -3462,6 +3526,9 @@
       }
       fastingEntryDate = selected;
       renderFastingView();
+    });
+    ['#fasting-start-time', '#fasting-end-date', '#fasting-end-time'].forEach((selector) => {
+      document.querySelector(selector).addEventListener('change', saveFastingDraftFromInputs);
     });
     document.querySelector('#fasting-colors-form').addEventListener('submit', (event) => {
       event.preventDefault();
