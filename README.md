@@ -15,6 +15,12 @@ FonnyApp es una página pública de GitHub Pages. **No pongas una clave de Gemin
 
 El análisis requiere dos fotos por comida. La aplicación reduce su tamaño antes de guardarlas localmente en IndexedDB; las comidas, bebidas y resultados se guardan en el almacenamiento local del navegador. El calendario permite consultar por fecha las calorías, el objetivo diario y el detalle de Food info de cada comida. **Estos datos no se sincronizan con otros dispositivos.** Al usar Food info, las dos imágenes se envían a Google Gemini a través de tu Worker. La estimación visual de cantidades y calorías puede ser inexacta; revísala antes de usarla.
 
+## Café y estimación de cafeína
+
+En **Alimentación**, la tarjeta **Cafeína** permite registrar cafés por día, tipo, talla, leche, bolsitas de azúcar y hora. Las calorías M usan el punto medio de los rangos aproximados indicados; los factores de leche con rango también usan su punto medio. Cada bolsita añade 32 kcal. El registro y las últimas opciones elegidas se guardan solo en el almacenamiento local de este navegador.
+
+La gráfica estima la absorción como una subida lineal durante 45 minutos y la eliminación con vida media de 5 horas. La dosis de cafeína M usa valores medios aproximados por tipo (por ejemplo, 5 mg para descafeinado, 75 mg para soluble, 90 mg para espresso doble, 130 mg para americano/filtro, 72,5 mg para capuchino o latte y 137,5 mg para flat white); se escala por talla. Para tipos sin calorías indicadas (descafeinado, soluble y Cold Brew) se estiman 5 kcal para la bebida negra, antes de azúcar. En bebidas heladas con sirope y nata se usa 175 mg como aproximación. Son estimaciones orientativas y pueden variar según receta, marca y preparación.
+
 ## About me y objetivo diario
 
 En **About me** puedes guardar peso, altura, edad y nivel de actividad. El perfil se conserva de un día para otro y cada fecha mantiene su propia copia en el calendario; los cambios realizados hoy se aplican desde hoy en adelante. Alimentación calcula el metabolismo basal con `(10 × peso en kg) + (6,25 × altura en cm) − (5 × edad en años) + 5` y multiplica el resultado por el factor de actividad: sedentario `1,2`, ligera `1,375`, moderada `1,55`, alta `1,725` y muy alta `1,9`. El resultado se redondea a kcal enteras. El perfil y sus fechas se guardan localmente en este navegador.

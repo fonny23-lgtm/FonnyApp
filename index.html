@@ -520,6 +520,34 @@
     .meal-total-line { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 750; }
     .drink-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; color: var(--muted); font-size: 12px; }
     .drink-row input { width: 98px; min-height: 38px; padding: 0 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
+    .coffee-add { min-width: 44px; min-height: 44px; border: 1px solid var(--accent); border-radius: 13px; background: var(--accent); color: #fff; font-size: 24px; cursor: pointer; }
+    .coffee-list { display: grid; gap: 8px; margin-top: 14px; }
+    .coffee-entry { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border-radius: 13px; background: var(--page); }
+    .coffee-entry-copy { min-width: 0; }
+    .coffee-entry-copy strong, .coffee-entry-copy span { display: block; }
+    .coffee-entry-copy strong { font-size: 13px; }
+    .coffee-entry-copy span { margin-top: 3px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .coffee-entry-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
+    .coffee-entry-actions strong { font-size: 12px; white-space: nowrap; }
+    .coffee-remove { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); font-size: 19px; cursor: pointer; }
+    .coffee-chart-wrap { overflow-x: auto; margin: 12px -4px 0; }
+    .coffee-chart { display: block; width: 100%; min-width: 440px; height: auto; color: var(--muted); }
+    .coffee-chart text { fill: currentColor; font: 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .coffee-legend { display: flex; flex-wrap: wrap; gap: 7px 12px; margin: 7px 0 0; padding: 0; list-style: none; }
+    .coffee-legend li { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; }
+    .coffee-legend-mark { width: 9px; height: 9px; border-radius: 50%; }
+    .coffee-note { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .coffee-dialog { width: min(100% - 28px, 460px); max-height: min(90vh, 760px); padding: 0; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--text); box-shadow: 0 18px 60px rgb(20 30 25 / 22%); }
+    .coffee-dialog::backdrop { background: rgb(20 30 25 / 45%); }
+    .coffee-form { display: grid; gap: 13px; padding: 20px; }
+    .coffee-form h2 { margin: 0; font-size: 20px; }
+    .coffee-form > p { margin: -7px 0 2px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .coffee-field { display: grid; gap: 6px; font-size: 12px; font-weight: 650; }
+    .coffee-field select, .coffee-field input { width: 100%; min-height: 43px; padding: 0 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--text); }
+    .coffee-form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+    .coffee-form-actions button { min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--accent-strong); font-size: 13px; font-weight: 680; cursor: pointer; }
+    .coffee-form-actions button[type="submit"] { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .coffee-field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .ai-warning, .ai-setup-note { padding: 13px 15px; border-radius: 15px; background: var(--tint); color: var(--accent-strong); font-size: 12px; line-height: 1.5; }
     .ai-warning { margin: 12px 0; }
     .ai-setup-note { margin-top: 12px; }
@@ -653,7 +681,7 @@
           </div>
           <div class="section-heading"><h2>Detalle de las comidas</h2></div>
           <div id="history-food-meals"></div>
-          <p class="food-empty" id="history-food-empty" hidden>No hay comidas, fotos ni estimaciones guardadas para este día.</p>
+          <p class="food-empty" id="history-food-empty" hidden>No hay comidas, cafés ni estimaciones guardadas para este día.</p>
           <button class="secondary-button history-food-open" id="open-selected-day-food" type="button">Abrir alimentación de este día</button>
         </section>
       </section>
@@ -704,6 +732,61 @@
         </div>
         <p class="ai-warning">Al pulsar Food info, las dos fotos se envían a Google Gemini a través de tu Worker. Las calorías y cantidades son aproximadas, no un diagnóstico ni consejo médico; revísalas antes de usarlas.</p>
         <div id="meal-list"></div>
+        <dialog class="coffee-dialog" id="coffee-dialog" aria-labelledby="coffee-dialog-title">
+          <form class="coffee-form" id="coffee-form">
+            <h2 id="coffee-dialog-title">Añadir café</h2>
+            <p>Las calorías y la cafeína son estimaciones para una receta y preparación habituales.</p>
+            <label class="coffee-field" for="coffee-type">Tipo de café
+              <select id="coffee-type" name="type" required>
+                <option value="decaf">Descafeinado · ~5 kcal (negro)</option>
+                <option value="instant">Café soluble / instantáneo · ~5 kcal (negro)</option>
+                <option value="espresso">Espresso solo (doble) · ~5 kcal</option>
+                <option value="americano">Café americano / de filtro · ~5 kcal</option>
+                <option value="cold-brew">Cold Brew · ~5 kcal (negro)</option>
+                <option value="cortado">Cortado / Macchiato · ~20 kcal</option>
+                <option value="cappuccino">Capuchino · ~120 kcal</option>
+                <option value="latte">Café con leche / Latte · ~145 kcal</option>
+                <option value="flat-white">Flat White · ~155 kcal</option>
+                <option value="caramel-macchiato">Caramel Macchiato · ~250 kcal</option>
+                <option value="mocha">Mocha (con nata) · ~330 kcal</option>
+                <option value="frappuccino">Frappuccino / Café helado con sirope y nata · ~385 kcal</option>
+              </select>
+            </label>
+            <label class="coffee-field" for="coffee-size">Talla
+              <select id="coffee-size" name="size" required>
+                <option value="S">S · 180–240 ml · cafetería · ×0,70</option>
+                <option value="M">M · 240–350 ml · mug casa · ×1,00</option>
+                <option value="L">L · 450–470 ml · Starbucks · ×1,30</option>
+                <option value="XL">XL · 550–600 ml · ×1,55</option>
+              </select>
+            </label>
+            <label class="coffee-field" for="coffee-milk">Leche (solo afecta a bebidas con leche)
+              <select id="coffee-milk" name="milk" required>
+                <option value="whole">Leche entera · ×1,00</option>
+                <option value="oat-barista">Bebida de avena (Barista) · ×0,95</option>
+                <option value="semi">Leche semidesnatada · ×0,75</option>
+                <option value="lactose-free">Leche sin lactosa (semidesnatada) · ×0,75</option>
+                <option value="oat-unsweetened">Bebida de avena (sin azúcar) · ×0,75</option>
+                <option value="soy">Bebida de soja (sin azúcar) · ×0,60</option>
+                <option value="skim">Leche desnatada · ×0,55</option>
+                <option value="coconut">Bebida de coco (sin azúcar) · ×0,35</option>
+                <option value="almond">Bebida de almendra (sin azúcar) · ×0,25</option>
+              </select>
+            </label>
+            <div class="coffee-field-row">
+              <label class="coffee-field" for="coffee-sugar">Bolsitas de azúcar (32 kcal cada una)
+                <input id="coffee-sugar" name="sugarPackets" type="number" min="0" max="20" step="1" value="0" inputmode="numeric" required>
+              </label>
+              <label class="coffee-field" for="coffee-time">Hora del café
+                <input id="coffee-time" name="time" type="time" required>
+              </label>
+            </div>
+            <div class="coffee-form-actions">
+              <button id="coffee-cancel" type="button">Cancelar</button>
+              <button type="submit">Añadir café</button>
+            </div>
+          </form>
+        </dialog>
         <details class="ai-setup-note">
           <summary><strong>Configurar Food info (IA)</strong></summary>
           <p>Recomendación: Gemini Flash mediante un Worker de Cloudflare (su nivel gratuito tiene límites). La clave de Google se guarda como secreto en el servidor y nunca en esta página pública. No actives facturación de Google si quieres limitarte al nivel gratuito.</p>
@@ -801,6 +884,7 @@
     };
     const goalStorageKey = 'fonnyapp-daily-goals-v1';
     const foodStorageKey = 'fonnyapp-food-log-v1';
+    const coffeePreferencesKey = 'fonnyapp-coffee-preferences-v1';
     const calorieTargetKey = 'fonnyapp-calorie-target-v1';
     const profileStorageKey = 'fonnyapp-about-me-v1';
     const profileHistoryStorageKey = 'fonnyapp-about-me-history-v1';
@@ -814,6 +898,38 @@
       { id: 'snack', label: 'Merienda' },
       { id: 'dinner', label: 'Cena' }
     ];
+    const coffeeTypes = [
+      { id: 'decaf', label: 'Descafeinado', calories: 5, caffeine: 4.5, hasMilk: false },
+      { id: 'instant', label: 'Café soluble / instantáneo', calories: 5, caffeine: 75, hasMilk: false },
+      { id: 'espresso', label: 'Espresso solo (doble)', calories: 5, caffeine: 90, hasMilk: false },
+      { id: 'americano', label: 'Café americano / de filtro', calories: 5, caffeine: 130, hasMilk: false },
+      { id: 'cold-brew', label: 'Cold Brew', calories: 5, caffeine: 175, hasMilk: false },
+      { id: 'cortado', label: 'Cortado / Macchiato', calories: 20, caffeine: 80, hasMilk: true },
+      { id: 'cappuccino', label: 'Capuchino', calories: 120, caffeine: 72.5, hasMilk: true },
+      { id: 'latte', label: 'Café con leche / Latte', calories: 145, caffeine: 72.5, hasMilk: true },
+      { id: 'flat-white', label: 'Flat White', calories: 155, caffeine: 137.5, hasMilk: true },
+      { id: 'caramel-macchiato', label: 'Caramel Macchiato', calories: 250, caffeine: 112.5, hasMilk: true },
+      { id: 'mocha', label: 'Mocha (con nata)', calories: 330, caffeine: 112.5, hasMilk: true },
+      { id: 'frappuccino', label: 'Frappuccino / Café helado con sirope y nata', calories: 385, caffeine: 175, hasMilk: true }
+    ];
+    const coffeeSizes = [
+      { id: 'S', label: 'S · 180–240 ml · cafetería', factor: 0.7 },
+      { id: 'M', label: 'M · 240–350 ml · mug casa', factor: 1 },
+      { id: 'L', label: 'L · 450–470 ml · Starbucks', factor: 1.3 },
+      { id: 'XL', label: 'XL · 550–600 ml', factor: 1.55 }
+    ];
+    const coffeeMilks = [
+      { id: 'whole', factor: 1 },
+      { id: 'oat-barista', factor: 0.95 },
+      { id: 'semi', factor: 0.75 },
+      { id: 'lactose-free', factor: 0.75 },
+      { id: 'oat-unsweetened', factor: 0.75 },
+      { id: 'soy', factor: 0.6 },
+      { id: 'skim', factor: 0.55 },
+      { id: 'coconut', factor: 0.35 },
+      { id: 'almond', factor: 0.25 }
+    ];
+    const coffeeCurveColors = ['#527b62', '#397a8c', '#8063a1', '#b86449', '#a16c32', '#356f63', '#b24c69'];
     const activityLevels = [
       { id: 'sedentary', label: 'Sedentario (poco o nada de ejercicio)', factor: 1.2 },
       { id: 'light', label: 'Actividad ligera (ejercicio 1–3 días/semana)', factor: 1.375 },
@@ -1236,7 +1352,7 @@
         const completed = entries.filter((goal) => goal.completed).length;
         const descriptionParts = [];
         if (entries.length) descriptionParts.push(`${entries.length} objetivo${entries.length === 1 ? '' : 's'}, ${completed} cumplido${completed === 1 ? '' : 's'}`);
-        if (food.meals.length) descriptionParts.push(`${food.meals.length} comida${food.meals.length === 1 ? '' : 's'}, ${food.total.toLocaleString('es-ES')} kcal`);
+        if (food.meals.length || food.coffees.length) descriptionParts.push(`${food.meals.length} comida${food.meals.length === 1 ? '' : 's'} y ${food.coffees.length} café${food.coffees.length === 1 ? '' : 's'}, ${food.total.toLocaleString('es-ES')} kcal`);
         if (profile) descriptionParts.push('perfil About me');
         const description = descriptionParts.join('; ') || 'sin registros guardados';
         button.setAttribute('aria-label', `${formatDate(key)}, ${description}${isFuture ? ', fecha futura' : ''}`);
@@ -1244,7 +1360,7 @@
         numberLabel.className = 'day-number';
         numberLabel.textContent = String(number);
         const indicator = document.createElement('span');
-        indicator.className = `calendar-indicator${entries.length || food.meals.length || profile ? ' has-goals' : ''}`;
+        indicator.className = `calendar-indicator${entries.length || food.meals.length || food.coffees.length || profile ? ' has-goals' : ''}`;
         indicator.setAttribute('aria-hidden', 'true');
         button.append(numberLabel, indicator);
         button.addEventListener('click', () => {
@@ -1334,6 +1450,53 @@
       return foodHistory[key] || { meals: {} };
     }
 
+    function readCoffeePreferences() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(coffeePreferencesKey) || '{}');
+        return {
+          type: coffeeTypes.some((item) => item.id === saved.type) ? saved.type : 'espresso',
+          size: coffeeSizes.some((item) => item.id === saved.size) ? saved.size : 'M',
+          milk: coffeeMilks.some((item) => item.id === saved.milk) ? saved.milk : 'whole',
+          sugarPackets: Number.isInteger(saved.sugarPackets) && saved.sugarPackets >= 0 && saved.sugarPackets <= 20 ? saved.sugarPackets : 0
+        };
+      } catch {
+        return { type: 'espresso', size: 'M', milk: 'whole', sugarPackets: 0 };
+      }
+    }
+
+    const coffeePreferences = readCoffeePreferences();
+
+    function coffeeTypeFor(coffee) {
+      return coffeeTypes.find((item) => item.id === coffee.type) || coffeeTypes[0];
+    }
+
+    function coffeeCalories(coffee) {
+      const type = coffeeTypeFor(coffee);
+      const size = coffeeSizes.find((item) => item.id === coffee.size) || coffeeSizes[1];
+      const milk = coffeeMilks.find((item) => item.id === coffee.milk) || coffeeMilks[0];
+      const milkFactor = type.hasMilk ? milk.factor : 1;
+      return Math.round(type.calories * size.factor * milkFactor) + coffee.sugarPackets * 32;
+    }
+
+    function coffeeCaffeine(coffee) {
+      const type = coffeeTypeFor(coffee);
+      const size = coffeeSizes.find((item) => item.id === coffee.size) || coffeeSizes[1];
+      return Math.round(type.caffeine * size.factor);
+    }
+
+    function coffeeLogFor(key) {
+      const coffees = foodDay(key).coffees;
+      if (!Array.isArray(coffees)) return [];
+      return coffees.filter((coffee) =>
+        coffee && typeof coffee.id === 'string' &&
+        coffeeTypes.some((item) => item.id === coffee.type) &&
+        coffeeSizes.some((item) => item.id === coffee.size) &&
+        coffeeMilks.some((item) => item.id === coffee.milk) &&
+        Number.isInteger(coffee.sugarPackets) && coffee.sugarPackets >= 0 && coffee.sugarPackets <= 20 &&
+        typeof coffee.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(coffee.time)
+      );
+    }
+
     function foodMeal(key, mealId) {
       const meal = foodDay(key).meals?.[mealId];
       return {
@@ -1356,8 +1519,10 @@
         ...mealInfo,
         ...foodMeal(key, mealInfo.id)
       })).filter((meal) => meal.photos.length || meal.analysis || meal.drinkCalories > 0);
-      const total = savedMeals.reduce((sum, meal) => sum + (Number(meal.analysis?.totalCalories) || 0) + meal.drinkCalories, 0);
-      return { meals: savedMeals, total, target: calorieTargetFor(key) };
+      const coffees = coffeeLogFor(key);
+      const mealCalories = savedMeals.reduce((sum, meal) => sum + (Number(meal.analysis?.totalCalories) || 0) + meal.drinkCalories, 0);
+      const coffeeCaloriesTotal = coffees.reduce((sum, coffee) => sum + coffeeCalories(coffee), 0);
+      return { meals: savedMeals, coffees, total: mealCalories + coffeeCaloriesTotal, target: calorieTargetFor(key) };
     }
 
     function saveFoodMeal(key, mealId, meal) {
@@ -1366,6 +1531,15 @@
       const target = calorieTargetFor(key);
       if (target > 0) day.calorieTarget = target;
       day.meals[mealId] = meal;
+      foodHistory[key] = day;
+      localStorage.setItem(foodStorageKey, JSON.stringify(foodHistory));
+    }
+
+    function saveCoffeeLog(key, coffees) {
+      const day = foodHistory[key] || { meals: {} };
+      day.coffees = coffees;
+      const target = calorieTargetFor(key);
+      if (target > 0) day.calorieTarget = target;
       foodHistory[key] = day;
       localStorage.setItem(foodStorageKey, JSON.stringify(foodHistory));
     }
@@ -1393,7 +1567,7 @@
 
       const list = document.querySelector('#history-food-meals');
       list.replaceChildren();
-      document.querySelector('#history-food-empty').hidden = summary.meals.length > 0;
+      document.querySelector('#history-food-empty').hidden = summary.meals.length > 0 || summary.coffees.length > 0;
       for (const meal of summary.meals) {
         const article = document.createElement('article');
         article.className = 'card history-food-meal';
@@ -1437,6 +1611,25 @@
           drink.className = 'history-food-description';
           drink.textContent = `Bebidas: ${meal.drinkCalories.toLocaleString('es-ES')} kcal`;
           article.append(drink);
+        }
+        list.append(article);
+      }
+      if (summary.coffees.length) {
+        const article = document.createElement('article');
+        article.className = 'card history-food-meal';
+        const heading = document.createElement('div');
+        heading.className = 'history-food-meal-heading';
+        const title = document.createElement('strong');
+        title.textContent = 'Cafeína';
+        const amount = document.createElement('span');
+        amount.textContent = `${summary.coffees.reduce((sum, coffee) => sum + coffeeCalories(coffee), 0).toLocaleString('es-ES')} kcal`;
+        heading.append(title, amount);
+        article.append(heading);
+        for (const coffee of summary.coffees) {
+          const description = document.createElement('p');
+          description.className = 'history-food-description';
+          description.textContent = `${coffee.time} · ${coffeeTypeFor(coffee).label}, talla ${coffee.size} · ${coffeeCalories(coffee)} kcal · ${coffeeCaffeine(coffee)} mg de cafeína`;
+          article.append(description);
         }
         list.append(article);
       }
@@ -1511,6 +1704,166 @@
       container.append(results);
     }
 
+    function caffeineRemainingAt(coffee, hour) {
+      const [hours, minutes] = coffee.time.split(':').map(Number);
+      const elapsed = hour - hours - minutes / 60;
+      if (elapsed < 0) return 0;
+      const dose = coffeeCaffeine(coffee);
+      if (elapsed <= 0.75) return dose * (elapsed / 0.75);
+      return dose * (0.5 ** ((elapsed - 0.75) / 5));
+    }
+
+    function renderCoffeeSection(dateKeyForCoffee, container) {
+      const coffees = coffeeLogFor(dateKeyForCoffee);
+      const card = document.createElement('section');
+      card.className = 'card meal-card';
+      card.setAttribute('aria-labelledby', 'coffee-section-title');
+      const heading = document.createElement('div');
+      heading.className = 'meal-heading';
+      const title = document.createElement('h2');
+      title.id = 'coffee-section-title';
+      title.textContent = 'Cafeína';
+      const addButton = document.createElement('button');
+      addButton.className = 'coffee-add';
+      addButton.type = 'button';
+      addButton.textContent = '+';
+      addButton.setAttribute('aria-label', 'Añadir un café');
+      addButton.addEventListener('click', () => {
+        document.querySelector('#coffee-type').value = coffeePreferences.type;
+        document.querySelector('#coffee-size').value = coffeePreferences.size;
+        document.querySelector('#coffee-milk').value = coffeePreferences.milk;
+        document.querySelector('#coffee-sugar').value = String(coffeePreferences.sugarPackets);
+        const now = new Date();
+        document.querySelector('#coffee-time').value =
+          `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        document.querySelector('#coffee-dialog').showModal();
+      });
+      heading.append(title, addButton);
+      card.append(heading);
+
+      const total = document.createElement('p');
+      total.className = 'meal-status';
+      total.textContent = coffees.length
+        ? `${coffees.length} café${coffees.length === 1 ? '' : 's'} · ${coffees.reduce((sum, coffee) => sum + coffeeCalories(coffee), 0).toLocaleString('es-ES')} kcal`
+        : 'Añade tus cafés para sumar sus calorías y ver la curva de cafeína del día.';
+      card.append(total);
+
+      const coffeeList = document.createElement('div');
+      coffeeList.className = 'coffee-list';
+      coffees.forEach((coffee, index) => {
+        const row = document.createElement('div');
+        row.className = 'coffee-entry';
+        const copy = document.createElement('div');
+        copy.className = 'coffee-entry-copy';
+        const name = document.createElement('strong');
+        name.textContent = `${coffee.time} · ${coffeeTypeFor(coffee).label} (${coffee.size})`;
+        const details = document.createElement('span');
+        details.textContent = `${coffeeCaffeine(coffee)} mg de cafeína · ${coffee.sugarPackets ? `${coffee.sugarPackets} bolsita${coffee.sugarPackets === 1 ? '' : 's'} de azúcar` : 'sin azúcar añadida'}`;
+        copy.append(name, details);
+        const actions = document.createElement('div');
+        actions.className = 'coffee-entry-actions';
+        const calories = document.createElement('strong');
+        calories.textContent = `${coffeeCalories(coffee)} kcal`;
+        const remove = document.createElement('button');
+        remove.className = 'coffee-remove';
+        remove.type = 'button';
+        remove.textContent = '×';
+        remove.setAttribute('aria-label', `Eliminar café de las ${coffee.time}`);
+        remove.addEventListener('click', () => {
+          const current = coffeeLogFor(dateKeyForCoffee);
+          current.splice(index, 1);
+          saveCoffeeLog(dateKeyForCoffee, current);
+          if (foodDateKey === dateKeyForCoffee) refreshFoodView();
+        });
+        actions.append(calories, remove);
+        row.append(copy, actions);
+        coffeeList.append(row);
+      });
+      card.append(coffeeList);
+
+      if (coffees.length) {
+        const chartWrap = document.createElement('div');
+        chartWrap.className = 'coffee-chart-wrap';
+        const svgNamespace = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNamespace, 'svg');
+        svg.classList.add('coffee-chart');
+        svg.setAttribute('viewBox', '0 0 700 300');
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', 'Curvas estimadas de cafeína restante durante el día, en miligramos');
+        const plot = { left: 52, right: 680, top: 24, bottom: 250 };
+        const maximumDose = Math.max(...coffees.map(coffeeCaffeine));
+        const maximumMg = Math.max(50, Math.ceil(maximumDose / 50) * 50);
+        const addLine = (x1, y1, x2, y2, color, width = 1) => {
+          const line = document.createElementNS(svgNamespace, 'line');
+          line.setAttribute('x1', String(x1));
+          line.setAttribute('y1', String(y1));
+          line.setAttribute('x2', String(x2));
+          line.setAttribute('y2', String(y2));
+          line.setAttribute('stroke', color);
+          line.setAttribute('stroke-width', String(width));
+          svg.append(line);
+        };
+        const addText = (x, y, text, anchor = 'middle') => {
+          const label = document.createElementNS(svgNamespace, 'text');
+          label.setAttribute('x', String(x));
+          label.setAttribute('y', String(y));
+          label.setAttribute('text-anchor', anchor);
+          label.textContent = text;
+          svg.append(label);
+        };
+        for (let tick = 0; tick <= 4; tick += 1) {
+          const y = plot.bottom - (tick / 4) * (plot.bottom - plot.top);
+          const value = Math.round((maximumMg * tick) / 4);
+          addLine(plot.left, y, plot.right, y, 'currentColor', tick === 0 ? 1.2 : 0.45);
+          addText(plot.left - 8, y + 4, String(value), 'end');
+        }
+        for (const hour of [0, 6, 12, 18, 24]) {
+          const x = plot.left + (hour / 24) * (plot.right - plot.left);
+          addLine(x, plot.top, x, plot.bottom, 'currentColor', 0.45);
+          addText(x, plot.bottom + 18, `${String(hour).padStart(2, '0')}:00`);
+        }
+        addText(16, 15, 'mg', 'start');
+        addText((plot.left + plot.right) / 2, 291, 'Hora del día');
+        const legend = document.createElement('ul');
+        legend.className = 'coffee-legend';
+        coffees.forEach((coffee, index) => {
+          const points = [];
+          for (let step = 0; step <= 96; step += 1) {
+            const hour = step / 4;
+            const x = plot.left + (hour / 24) * (plot.right - plot.left);
+            const y = plot.bottom - (caffeineRemainingAt(coffee, hour) / maximumMg) * (plot.bottom - plot.top);
+            points.push(`${step ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`);
+          }
+          const path = document.createElementNS(svgNamespace, 'path');
+          const color = coffeeCurveColors[index % coffeeCurveColors.length];
+          path.setAttribute('d', points.join(' '));
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', color);
+          path.setAttribute('stroke-width', '2.5');
+          path.setAttribute('stroke-linecap', 'round');
+          path.setAttribute('stroke-linejoin', 'round');
+          svg.append(path);
+
+          const legendItem = document.createElement('li');
+          const marker = document.createElement('span');
+          marker.className = 'coffee-legend-mark';
+          marker.style.backgroundColor = color;
+          marker.setAttribute('aria-hidden', 'true');
+          const label = document.createElement('span');
+          label.textContent = `${coffee.time} · ${coffeeTypeFor(coffee).label} · ${coffeeCaffeine(coffee)} mg`;
+          legendItem.append(marker, label);
+          legend.append(legendItem);
+        });
+        chartWrap.append(svg);
+        card.append(chartWrap, legend);
+        const note = document.createElement('p');
+        note.className = 'coffee-note';
+        note.textContent = 'Estimación: subida lineal hasta el pico a los 45 min y después vida media de 5 h. Las curvas son aproximadas y usan valores medios de cafeína para cada tipo y talla.';
+        card.append(note);
+      }
+      container.append(card);
+    }
+
     async function renderFoodView() {
       const sequence = ++foodRenderSequence;
       const renderDateKey = foodDateKey;
@@ -1526,6 +1879,7 @@
       document.querySelector('#food-next-day').disabled = renderDateKey >= todayKey;
       const list = document.querySelector('#meal-list');
       list.replaceChildren();
+      renderCoffeeSection(renderDateKey, list);
 
       for (const mealInfo of meals) {
         const meal = foodMeal(renderDateKey, mealInfo.id);
@@ -1854,6 +2208,40 @@
         return;
       }
       foodDateKey = selected;
+      refreshFoodView();
+    });
+    document.querySelector('#coffee-cancel').addEventListener('click', () => {
+      document.querySelector('#coffee-dialog').close();
+    });
+    document.querySelector('#coffee-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const type = document.querySelector('#coffee-type').value;
+      const size = document.querySelector('#coffee-size').value;
+      const milk = document.querySelector('#coffee-milk').value;
+      const sugarPackets = Number(document.querySelector('#coffee-sugar').value);
+      const time = document.querySelector('#coffee-time').value;
+      if (!coffeeTypes.some((item) => item.id === type) ||
+          !coffeeSizes.some((item) => item.id === size) ||
+          !coffeeMilks.some((item) => item.id === milk) ||
+          !Number.isInteger(sugarPackets) || sugarPackets < 0 || sugarPackets > 20 ||
+          !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return;
+      coffeePreferences.type = type;
+      coffeePreferences.size = size;
+      coffeePreferences.milk = milk;
+      coffeePreferences.sugarPackets = sugarPackets;
+      localStorage.setItem(coffeePreferencesKey, JSON.stringify(coffeePreferences));
+      const coffee = {
+        id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        type,
+        size,
+        milk,
+        sugarPackets,
+        time
+      };
+      const coffees = coffeeLogFor(foodDateKey);
+      coffees.push(coffee);
+      saveCoffeeLog(foodDateKey, coffees);
+      document.querySelector('#coffee-dialog').close();
       refreshFoodView();
     });
     const aboutForm = document.querySelector('#about-me-form');
