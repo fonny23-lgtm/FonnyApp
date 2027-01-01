@@ -325,11 +325,19 @@
     .calendar-day.selected:not(.today) { box-shadow: inset 0 0 0 2px var(--accent); }
     .calendar-day[aria-current="date"] .day-number { font-weight: 760; }
     .day-number { font-size: 13px; }
-    .calendar-indicator { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
-    .calendar-indicator.has-goals { background: var(--accent); }
-    .calendar-day.today .calendar-indicator.has-goals { background: #fff; }
-    .calendar-legend { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--muted); font-size: 12px; }
-    .legend-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .calendar-indicators { display: flex; align-items: center; gap: 3px; height: 7px; }
+    .calendar-indicator { flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: #adb5af; }
+    .calendar-indicator-goals.is-active { background: #2f9e62; }
+    .calendar-indicator-calories.is-active { background: #f0c341; }
+    .calendar-indicator-fasting.is-active { background: #78c9f3; }
+    .calendar-indicator-activity.is-active { background: #8b63c7; }
+    .calendar-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 16px; color: var(--muted); font-size: 12px; }
+    .calendar-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .calendar-legend-dot { flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: #adb5af; }
+    .calendar-legend-dot.goals { background: #2f9e62; }
+    .calendar-legend-dot.calories { background: #f0c341; }
+    .calendar-legend-dot.fasting { background: #78c9f3; }
+    .calendar-legend-dot.activity { background: #8b63c7; }
     .calendar-empty { padding: 24px 10px; color: var(--muted); text-align: center; font-size: 13px; }
     .history-food[hidden] { display: none; }
     .history-food .calorie-balance { margin-top: 12px; }
@@ -813,7 +821,12 @@
             <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
           </div>
           <div class="calendar-grid" id="calendar-grid" aria-label="Días del mes"></div>
-          <div class="calendar-legend"><span class="legend-dot" aria-hidden="true"></span><span>Día con objetivos, alimentación o perfil guardados</span></div>
+          <div class="calendar-legend" aria-label="Leyenda de los indicadores del calendario">
+            <span class="calendar-legend-item"><span class="calendar-legend-dot goals" aria-hidden="true"></span>Objetivos: 3 cumplidos</span>
+            <span class="calendar-legend-item"><span class="calendar-legend-dot calories" aria-hidden="true"></span>Balance calórico ≥ 0</span>
+            <span class="calendar-legend-item"><span class="calendar-legend-dot fasting" aria-hidden="true"></span>Ayuno conseguido</span>
+            <span class="calendar-legend-item"><span class="calendar-legend-dot activity" aria-hidden="true"></span>Actividad registrada</span>
+          </div>
         </div>
       </section>
 
@@ -1707,25 +1720,48 @@
         button.disabled = isFuture;
         if (isToday) button.setAttribute('aria-current', 'date');
         const completed = entries.filter((goal) => goal.completed).length;
-        const descriptionParts = [];
-        if (entries.length) descriptionParts.push(`${entries.length} objetivo${entries.length === 1 ? '' : 's'}, ${completed} cumplido${completed === 1 ? '' : 's'}`);
-        if (food.meals.length || food.coffees.length) descriptionParts.push(`${food.meals.length} comida${food.meals.length === 1 ? '' : 's'} y ${food.coffees.length} café${food.coffees.length === 1 ? '' : 's'}, ${food.total.toLocaleString('es-ES')} kcal`);
-        if (activity.photos.length || activity.description.trim() || activity.analysis) descriptionParts.push(`${activity.burned.toLocaleString('es-ES')} kcal de actividad física`);
+        const goalsAchieved = entries.length === 3 && completed === 3;
+        const caloriesAchieved = activity.balance !== null && activity.balance >= 0;
+        const activityRegistered = Boolean(activity.photos.length || activity.description.trim() || activity.analysis);
+        let fastingDurationHours = 0;
+        let fastingAchieved = false;
         if (fasting) {
           const start = fastingDateTime(fasting.startDate, fasting.startTime);
           const end = fastingDateTime(fasting.endDate, fasting.endTime);
-          descriptionParts.push(`${formatFastingHours((end.getTime() - start.getTime()) / 3_600_000)} h de ayuno`);
+          fastingDurationHours = (end.getTime() - start.getTime()) / 3_600_000;
+          const goal = fasting.goal || fastingGoal;
+          fastingAchieved = fastingDurationHours >= goal.fastingHours - goal.marginHours;
         }
+        const descriptionParts = [
+          entries.length ? `objetivos: ${completed}/3 completados` : 'sin objetivos definidos',
+          activity.balance === null ? 'balance calórico sin calcular' : `balance calórico ${caloriesAchieved ? 'no negativo' : 'negativo'}`,
+          fasting ? `ayuno ${fastingAchieved ? 'conseguido' : 'no conseguido'}` : 'sin ayuno registrado',
+          activityRegistered ? 'actividad física registrada' : 'sin actividad física registrada'
+        ];
+        if (food.meals.length || food.coffees.length) descriptionParts.push(`${food.meals.length} comida${food.meals.length === 1 ? '' : 's'} y ${food.coffees.length} café${food.coffees.length === 1 ? '' : 's'}, ${food.total.toLocaleString('es-ES')} kcal`);
+        if (activityRegistered) descriptionParts.push(`${activity.burned.toLocaleString('es-ES')} kcal de actividad física`);
+        if (fasting) descriptionParts.push(`${formatFastingHours(fastingDurationHours)} h de ayuno`);
         if (profile) descriptionParts.push('perfil About me');
         const description = descriptionParts.join('; ') || 'sin registros guardados';
         button.setAttribute('aria-label', `${formatDate(key)}, ${description}${isFuture ? ', fecha futura' : ''}`);
         const numberLabel = document.createElement('span');
         numberLabel.className = 'day-number';
         numberLabel.textContent = String(number);
-        const indicator = document.createElement('span');
-        indicator.className = `calendar-indicator${entries.length || food.meals.length || food.coffees.length || activity.photos.length || activity.description.trim() || activity.analysis || fasting || profile ? ' has-goals' : ''}`;
-        indicator.setAttribute('aria-hidden', 'true');
-        button.append(numberLabel, indicator);
+        const indicators = document.createElement('span');
+        indicators.className = 'calendar-indicators';
+        indicators.setAttribute('aria-hidden', 'true');
+        const indicatorStates = [
+          ['goals', goalsAchieved],
+          ['calories', caloriesAchieved],
+          ['fasting', fastingAchieved],
+          ['activity', activityRegistered]
+        ];
+        for (const [section, achieved] of indicatorStates) {
+          const indicator = document.createElement('span');
+          indicator.className = `calendar-indicator calendar-indicator-${section}${achieved ? ' is-active' : ''}`;
+          indicators.append(indicator);
+        }
+        button.append(numberLabel, indicators);
         button.addEventListener('click', () => {
           selectedDate = key;
           goalsReturnTo = 'calendar';
