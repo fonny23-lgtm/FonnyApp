@@ -1765,6 +1765,27 @@
       if (foodDateKey === key) await renderFoodView();
     }
 
+    async function resetFoodMeal(key, mealId, card, button) {
+      const current = foodMeal(key, mealId);
+      if (!current.photos.length && !current.description.trim() && !current.analysis && !current.drinkCalories) return;
+      const mealLabel = meals.find((meal) => meal.id === mealId)?.label || mealId;
+      if (!window.confirm(`¿Borrar todos los datos de ${mealLabel} del ${formatDate(key, { day: 'numeric', month: 'long', year: 'numeric' })}? Se eliminarán las fotos, la descripción, el análisis y las calorías de bebidas adicionales.`)) return;
+
+      button.disabled = true;
+      const status = card.querySelector('.meal-status');
+      try {
+        for (const photo of current.photos) {
+          await deleteFoodPhoto(photo.id);
+        }
+        saveFoodMeal(key, mealId, { photos: [], description: '', analysis: null, drinkCalories: 0 });
+        if (foodDateKey === key) await renderFoodView();
+      } catch (error) {
+        status.textContent = `No se pudo reiniciar la comida. Los datos del registro se conservan; inténtalo de nuevo. ${error.message || ''}`.trim();
+        status.className = 'meal-status error';
+        button.disabled = false;
+      }
+    }
+
     function saveCoffeeLog(key, coffees) {
       const day = foodHistory[key] || { meals: {} };
       day.coffees = coffees;
@@ -2487,6 +2508,14 @@
         analyze.title = analyze.disabled ? 'Añade una foto o una descripción de la comida.' : '';
         analyze.addEventListener('click', () => requestFoodAnalysis(renderDateKey, mealInfo.id, card, analyze));
         actions.append(analyze);
+        const reset = document.createElement('button');
+        reset.className = 'secondary-button';
+        reset.type = 'button';
+        reset.textContent = 'Reiniciar comida';
+        reset.disabled = !meal.photos.length && !meal.description.trim() && !meal.analysis && !meal.drinkCalories;
+        reset.setAttribute('aria-label', `Borrar fotos e información de ${mealInfo.label.toLowerCase()}`);
+        reset.addEventListener('click', () => resetFoodMeal(renderDateKey, mealInfo.id, card, reset));
+        actions.append(reset);
         card.append(actions);
 
         const drinkRow = document.createElement('label');
