@@ -474,26 +474,28 @@
       color: var(--muted);
       text-align: center;
     }
-    .photo-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .photo-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
     .photo-slot .photo-placeholder { padding: 8px; font-size: 12px; line-height: 1.4; }
     .photo-slot .photo-placeholder strong { display: block; margin-bottom: 5px; font-size: 20px; }
-    .remove-photo {
+    .photo-slot-action {
       position: absolute;
       z-index: 1;
-      top: 6px;
-      right: 6px;
       display: grid;
-      width: 34px;
-      height: 34px;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       place-items: center;
       border: 0;
-      border-radius: 50%;
-      background: rgb(20 30 25 / 75%);
-      color: #fff;
-      font-size: 21px;
+      background: transparent;
+      color: var(--accent-strong);
       cursor: pointer;
     }
-    .photo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+    .photo-slot-action.has-photo { place-items: end; padding: 8px; background: transparent; color: #fff; opacity: 1; }
+    .photo-slot:hover .photo-slot-action.has-photo { background: rgb(20 30 25 / 10%); }
+    .photo-slot-action span { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: var(--surface); color: var(--accent-strong); font-size: 22px; box-shadow: 0 2px 8px rgb(20 30 25 / 18%); }
+    .photo-slot-action.has-photo span { width: auto; height: auto; padding: 7px 10px; border-radius: 999px; background: rgb(20 30 25 / 78%); color: #fff; font-size: 11px; font-weight: 700; }
+    .photo-slot-action:focus-visible { outline: 3px solid var(--accent); outline-offset: -4px; }
+    .photo-actions { display: none; }
     .secondary-button, .food-info-button {
       min-height: 42px;
       padding: 0 13px;
@@ -507,6 +509,7 @@
     }
     .secondary-button:disabled, .food-info-button:disabled { opacity: .48; cursor: default; }
     .food-info-button { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .food-info-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
     .meal-status { min-height: 18px; margin: 9px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
     .meal-status.error { color: #b42318; }
     .meal-status.success { color: var(--accent-strong); }
@@ -543,6 +546,7 @@
     .coffee-note { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
     .coffee-dialog { width: min(100% - 28px, 460px); max-height: min(90vh, 760px); padding: 0; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--text); box-shadow: 0 18px 60px rgb(20 30 25 / 22%); }
     .coffee-dialog::backdrop { background: rgb(20 30 25 / 45%); }
+    .photo-options-dialog { width: min(100% - 28px, 360px); }
     .coffee-form { display: grid; gap: 13px; padding: 20px; }
     .coffee-form h2 { margin: 0; font-size: 20px; }
     .coffee-form > p { margin: -7px 0 2px; color: var(--muted); font-size: 12px; line-height: 1.45; }
@@ -551,6 +555,11 @@
     .coffee-form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
     .coffee-form-actions button { min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--accent-strong); font-size: 13px; font-weight: 680; cursor: pointer; }
     .coffee-form-actions button[type="submit"] { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .photo-options-actions { display: grid; gap: 9px; padding: 20px; }
+    .photo-options-actions h2 { margin: 0 0 4px; font-size: 18px; }
+    .photo-options-actions button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--accent-strong); font-size: 14px; font-weight: 680; cursor: pointer; text-align: left; }
+    .photo-options-actions button[data-photo-action="delete"] { color: #b42318; }
+    .photo-options-actions button:disabled { opacity: .48; cursor: default; }
     .coffee-field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .food-description-section { display: grid; gap: 8px; margin-top: 11px; }
     .food-description-field[hidden] { display: none; }
@@ -739,6 +748,14 @@
         </div>
         <p class="ai-warning">Al pulsar Food info, las fotos y/o la descripción de la comida se envían a Google Gemini a través de tu Worker. Las calorías y cantidades son aproximadas, no un diagnóstico ni consejo médico; revísalas antes de usarlas.</p>
         <div id="meal-list"></div>
+        <dialog class="coffee-dialog photo-options-dialog" id="photo-options-dialog" aria-labelledby="photo-options-title">
+          <div class="photo-options-actions">
+            <h2 id="photo-options-title">Opciones de foto</h2>
+            <button type="button" data-photo-action="camera">Hacer foto</button>
+            <button type="button" data-photo-action="gallery">Galería</button>
+            <button type="button" data-photo-action="delete">Borrar foto</button>
+          </div>
+        </dialog>
         <dialog class="coffee-dialog" id="coffee-dialog" aria-labelledby="coffee-dialog-title">
           <form class="coffee-form" id="coffee-form">
             <h2 id="coffee-dialog-title">Añadir café</h2>
@@ -983,6 +1000,7 @@
     let foodDateKey = dateKey(new Date());
     let foodDatabasePromise;
     let foodRenderSequence = 0;
+    let photoOptionsContext = null;
     const activePhotoUrls = new Set();
     let todayKey = dateKey(new Date());
     let selectedDate = todayKey;
@@ -1543,6 +1561,15 @@
       localStorage.setItem(foodStorageKey, JSON.stringify(foodHistory));
     }
 
+    async function removeFoodPhoto(key, mealId, photo) {
+      await deleteFoodPhoto(photo.id);
+      const current = foodMeal(key, mealId);
+      current.photos = current.photos.filter((item) => item.id !== photo.id);
+      current.analysis = null;
+      saveFoodMeal(key, mealId, current);
+      if (foodDateKey === key) await renderFoodView();
+    }
+
     function saveCoffeeLog(key, coffees) {
       const day = foodHistory[key] || { meals: {} };
       day.coffees = coffees;
@@ -1923,6 +1950,64 @@
         heading.append(title, mealTotal);
         card.append(heading);
 
+        const photoActions = document.createElement('div');
+        photoActions.className = 'photo-actions';
+        const photoInputs = {};
+        let selectedPhotoIndex = 0;
+        for (const source of ['camera', 'gallery']) {
+          const input = document.createElement('input');
+          input.type = 'file';
+          input.accept = 'image/*';
+          input.multiple = false;
+          input.hidden = true;
+          input.setAttribute('aria-label', `${source === 'camera' ? 'Hacer una foto' : 'Elegir de la galería'} para ${mealInfo.label.toLowerCase()}`);
+          if (source === 'camera') input.setAttribute('capture', 'environment');
+          input.addEventListener('change', async () => {
+            const file = input.files?.[0];
+            input.value = '';
+            if (!file) return;
+            const status = card.querySelector('.meal-status');
+            const currentPhotos = foodMeal(renderDateKey, mealInfo.id).photos;
+            const previousPhoto = currentPhotos[selectedPhotoIndex];
+            if (!previousPhoto && currentPhotos.length >= 2) {
+              status.textContent = 'Cada comida admite un máximo de 2 fotos.';
+              status.className = 'meal-status error';
+              return;
+            }
+            let id;
+            try {
+              status.textContent = 'Preparando y guardando la foto…';
+              status.className = 'meal-status';
+              const prepared = await prepareFoodPhoto(file);
+              id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+              await storeFoodPhoto(id, prepared.blob);
+              if (previousPhoto) await deleteFoodPhoto(previousPhoto.id);
+              const current = foodMeal(renderDateKey, mealInfo.id);
+              if (previousPhoto) {
+                current.photos[selectedPhotoIndex] = { id, mimeType: prepared.mimeType, name: file.name };
+              } else {
+                current.photos.push({ id, mimeType: prepared.mimeType, name: file.name });
+              }
+              current.analysis = null;
+              saveFoodMeal(renderDateKey, mealInfo.id, current);
+              await renderFoodView();
+            } catch (error) {
+              let message = error.message || 'No se pudo guardar la foto.';
+              if (id) {
+                try {
+                  await deleteFoodPhoto(id);
+                } catch (cleanupError) {
+                  message += ` Además, no se pudo limpiar la foto temporal: ${cleanupError.message}`;
+                }
+              }
+              status.textContent = message;
+              status.className = 'meal-status error';
+            }
+          });
+          photoInputs[source] = input;
+          photoActions.append(input);
+        }
+
         const photoGrid = document.createElement('div');
         photoGrid.className = 'photo-grid';
         for (let index = 0; index < 2; index += 1) {
@@ -1937,28 +2022,8 @@
               activePhotoUrls.add(url);
               const image = document.createElement('img');
               image.src = url;
-              image.alt = `Foto ${index + 1} de ${mealInfo.label.toLowerCase()}`;
+              image.alt = '';
               slot.append(image);
-              const remove = document.createElement('button');
-              remove.className = 'remove-photo';
-              remove.type = 'button';
-              remove.textContent = '×';
-              remove.setAttribute('aria-label', `Borrar foto ${index + 1} de ${mealInfo.label.toLowerCase()}`);
-              remove.addEventListener('click', async () => {
-                const status = card.querySelector('.meal-status');
-                try {
-                  await deleteFoodPhoto(photo.id);
-                  const current = foodMeal(renderDateKey, mealInfo.id);
-                  current.photos = current.photos.filter((item) => item.id !== photo.id);
-                  current.analysis = null;
-                  saveFoodMeal(renderDateKey, mealInfo.id, current);
-                  if (foodDateKey === renderDateKey) await renderFoodView();
-                } catch (error) {
-                  status.textContent = error.message;
-                  status.className = 'meal-status error';
-                }
-              });
-              slot.append(remove);
             } else {
               const missing = document.createElement('span');
               missing.className = 'photo-placeholder';
@@ -1969,64 +2034,38 @@
             const placeholder = document.createElement('span');
             placeholder.className = 'photo-placeholder';
             const icon = document.createElement('strong');
-            icon.textContent = index === 0 ? '＋' : '＋';
+            icon.textContent = '＋';
             const caption = document.createElement('span');
             caption.textContent = `Foto ${index + 1}`;
             placeholder.append(icon, caption);
             slot.append(placeholder);
           }
+          const action = document.createElement('button');
+          action.className = `photo-slot-action${photo ? ' has-photo' : ''}`;
+          action.type = 'button';
+          action.setAttribute('aria-label', photo
+            ? `Opciones para foto ${index + 1} de ${mealInfo.label.toLowerCase()}`
+            : `Añadir foto ${index + 1} de ${mealInfo.label.toLowerCase()}`);
+          const actionLabel = document.createElement('span');
+          actionLabel.textContent = photo ? 'Cambiar o borrar' : '+';
+          action.append(actionLabel);
+          action.addEventListener('click', () => {
+            selectedPhotoIndex = index;
+            photoOptionsContext = {
+              cameraInput: photoInputs.camera,
+              galleryInput: photoInputs.gallery,
+              photo,
+              card,
+              dateKey: renderDateKey,
+              mealId: mealInfo.id
+            };
+            document.querySelector('#photo-options-dialog [data-photo-action="delete"]').disabled = !photo;
+            document.querySelector('#photo-options-dialog').showModal();
+          });
+          slot.append(action);
           photoGrid.append(slot);
         }
-        card.append(photoGrid);
-
-        const photoActions = document.createElement('div');
-        photoActions.className = 'photo-actions';
-        for (const source of ['camera', 'gallery']) {
-          const input = document.createElement('input');
-          input.type = 'file';
-          input.accept = 'image/*';
-          input.multiple = false;
-          input.hidden = true;
-          input.setAttribute('aria-label', `${source === 'camera' ? 'Hacer una foto' : 'Elegir de la galería'} para ${mealInfo.label.toLowerCase()}`);
-          if (source === 'camera') input.capture = 'environment';
-          const button = document.createElement('button');
-          button.className = 'secondary-button';
-          button.type = 'button';
-          button.dataset.addPhoto = source;
-          button.textContent = meal.photos.length >= 2
-            ? '2 fotos añadidas'
-            : source === 'camera' ? 'Hacer foto' : 'Elegir de galería';
-          button.disabled = meal.photos.length >= 2;
-          button.addEventListener('click', () => input.click());
-          input.addEventListener('change', async () => {
-            const status = card.querySelector('.meal-status');
-            const files = [...input.files];
-            input.value = '';
-            const remaining = 2 - meal.photos.length;
-            try {
-              for (const file of files.slice(0, remaining)) {
-                status.textContent = 'Preparando y guardando la foto…';
-                status.className = 'meal-status';
-                const prepared = await prepareFoodPhoto(file);
-                const id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-                await storeFoodPhoto(id, prepared.blob);
-                meal.photos.push({ id, mimeType: prepared.mimeType, name: file.name });
-                meal.analysis = null;
-                saveFoodMeal(renderDateKey, mealInfo.id, meal);
-              }
-              if (files.length > remaining) {
-                status.textContent = 'Cada comida admite un máximo de 2 fotos.';
-              }
-              await renderFoodView();
-            } catch (error) {
-              status.textContent = error.message || 'No se pudo guardar la foto.';
-              status.className = 'meal-status error';
-            }
-          });
-          photoActions.append(button, input);
-        }
-
-        card.append(photoActions);
+        card.append(photoGrid, photoActions);
 
         const descriptionSection = document.createElement('div');
         descriptionSection.className = 'food-description-section';
@@ -2071,7 +2110,7 @@
         card.append(descriptionSection);
 
         const actions = document.createElement('div');
-        actions.className = 'photo-actions';
+        actions.className = 'food-info-actions';
         const analyze = document.createElement('button');
         analyze.className = 'food-info-button';
         analyze.type = 'button';
@@ -2283,6 +2322,35 @@
       }
       foodDateKey = selected;
       refreshFoodView();
+    });
+    document.querySelectorAll('#photo-options-dialog [data-photo-action]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const action = button.dataset.photoAction;
+        const context = photoOptionsContext;
+        if (action === 'cancel' || !context) {
+          document.querySelector('#photo-options-dialog').close();
+          photoOptionsContext = null;
+          return;
+        }
+        if (action === 'camera' || action === 'gallery') {
+          document.querySelector('#photo-options-dialog').close();
+          photoOptionsContext = null;
+          context[`${action}Input`].click();
+          return;
+        }
+        if (action === 'delete' && context.photo) {
+          document.querySelector('#photo-options-dialog').close();
+          try {
+            await removeFoodPhoto(context.dateKey, context.mealId, context.photo);
+          } catch (error) {
+            const status = context.card.querySelector('.meal-status');
+            status.textContent = error.message || 'No se pudo borrar la foto.';
+            status.className = 'meal-status error';
+          } finally {
+            photoOptionsContext = null;
+          }
+        }
+      });
     });
     document.querySelector('#coffee-cancel').addEventListener('click', () => {
       document.querySelector('#coffee-dialog').close();
