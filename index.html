@@ -531,6 +531,12 @@
     .fasting-chart { display: block; width: 100%; min-width: 700px; height: auto; }
     .fasting-zone-legend { display: grid; gap: 8px; padding-left: 20px; color: var(--muted); font-size: 12px; line-height: 1.5; }
     .fasting-zone-legend strong { color: var(--text); }
+    .fasting-color-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .fasting-color-grid label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 650; }
+    .fasting-color-grid input { width: 46px; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+    .fasting-color-readout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; color: var(--muted); font-size: 11px; }
+    .fasting-color-readout span { display: flex; align-items: center; gap: 6px; }
+    .fasting-color-swatch { width: 18px; height: 18px; border: 1px solid var(--line); border-radius: 5px; }
     .meal-status { min-height: 18px; margin: 9px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
     .meal-status.error { color: #b42318; }
     .meal-status.success { color: var(--accent-strong); }
@@ -617,6 +623,7 @@
       .activity-calorie-balance { gap: 8px; }
       .fasting-goal-grid { grid-template-columns: 1fr; }
       .fasting-entry-fields { grid-template-columns: 1fr; }
+      .fasting-color-grid { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -767,6 +774,25 @@
           <div id="history-activity-list"></div>
           <p class="food-empty" id="history-activity-empty" hidden>No hay actividades ni estimaciones guardadas para este día.</p>
           <button class="secondary-button history-food-open" id="open-selected-day-activity" type="button">Abrir Actividad Física de este día</button>
+        </section>
+        <section class="history-food" id="history-fasting" aria-labelledby="history-fasting-title" hidden>
+          <div class="section-heading"><h2 id="history-fasting-title">Ayuno intermitente de este día</h2></div>
+          <div class="card">
+            <p class="food-empty" id="history-fasting-empty" hidden>No hay un intervalo de ayuno guardado para este día.</p>
+            <p class="fasting-result" id="history-fasting-result"></p>
+            <p class="fasting-card-copy" id="history-fasting-interval"></p>
+            <p class="fasting-card-copy" id="history-fasting-goal"></p>
+          </div>
+          <div class="card" id="history-fasting-chart-card">
+            <div class="fasting-chart-wrap"><svg class="fasting-chart" id="history-fasting-chart" viewBox="0 0 840 170" role="img"></svg></div>
+            <div class="fasting-color-readout" id="history-fasting-colors" aria-label="Colores guardados para este día"></div>
+            <ul class="fasting-zone-legend">
+              <li><strong>0–4 h · DIGESTIÓN ACTIVA</strong></li>
+              <li><strong>4–12 h · BAJADA INSULINA</strong></li>
+              <li><strong>12–16+ h · QUEMA GRASAS</strong></li>
+            </ul>
+          </div>
+          <button class="secondary-button history-food-open" id="open-selected-day-fasting" type="button">Abrir ayuno intermitente de este día</button>
         </section>
       </section>
 
@@ -943,6 +969,21 @@
           <div class="food-info-actions"><button class="food-info-button" type="submit">Guardar objetivo</button></div>
           <p class="save-note" id="fasting-goal-status" role="status">El objetivo se conserva para los próximos días hasta que lo cambies.</p>
         </form>
+        <details class="ai-setup-note">
+          <summary><strong>Colores de la gráfica</strong></summary>
+          <p>La paleta se aplica a las gráficas de todos los días, pasados y futuros, y se guarda en cada registro del calendario.</p>
+          <form id="fasting-colors-form">
+            <div class="fasting-color-grid">
+              <label for="fasting-color-fast">AYUNO<input id="fasting-color-fast" type="color" value="#dcefe1"></label>
+              <label for="fasting-color-eating">COMIDA<input id="fasting-color-eating" type="color" value="#f8ebd3"></label>
+              <label for="fasting-color-digestion">DIGESTIÓN ACTIVA<input id="fasting-color-digestion" type="color" value="#f6d5aa"></label>
+              <label for="fasting-color-insulin">BAJADA INSULINA<input id="fasting-color-insulin" type="color" value="#e9dcb5"></label>
+              <label for="fasting-color-fat">QUEMA GRASAS<input id="fasting-color-fat" type="color" value="#d4e5cf"></label>
+            </div>
+            <div class="food-info-actions"><button class="food-info-button" type="submit">Guardar paleta</button></div>
+            <p class="save-note" id="fasting-colors-status" role="status">Colores predeterminados guardados para las gráficas de ayuno.</p>
+          </form>
+        </details>
 
         <div class="section-heading"><h2>Registrar intervalo</h2></div>
         <form class="card" id="fasting-entry-form">
@@ -1105,6 +1146,7 @@
     const foodDatabaseName = 'fonnyapp-food-photos';
     const fastingGoalStorageKey = 'fonnyapp-fasting-goal-v1';
     const fastingHistoryStorageKey = 'fonnyapp-fasting-history-v1';
+    const fastingPaletteStorageKey = 'fonnyapp-fasting-chart-colors-v1';
     const meals = [
       { id: 'breakfast', label: 'Desayuno' },
       { id: 'midmorning', label: 'Almuerzo' },
@@ -1171,10 +1213,29 @@
     const storedFastingGoal = JSON.parse(localStorage.getItem(fastingGoalStorageKey) || 'null');
     let fastingGoal = normalizeFastingGoal(storedFastingGoal) || defaultFastingGoal;
     if (!normalizeFastingGoal(storedFastingGoal)) localStorage.setItem(fastingGoalStorageKey, JSON.stringify(fastingGoal));
+    const defaultFastingPalette = {
+      fasting: '#dcefe1',
+      eating: '#f8ebd3',
+      digestion: '#f6d5aa',
+      insulin: '#e9dcb5',
+      fatBurn: '#d4e5cf'
+    };
+    const storedFastingPalette = JSON.parse(localStorage.getItem(fastingPaletteStorageKey) || 'null');
+    let fastingPalette = normalizeFastingPalette(storedFastingPalette) || defaultFastingPalette;
+    if (!normalizeFastingPalette(storedFastingPalette)) localStorage.setItem(fastingPaletteStorageKey, JSON.stringify(fastingPalette));
     const storedFastingHistory = JSON.parse(localStorage.getItem(fastingHistoryStorageKey) || '{}');
     const fastingHistory = storedFastingHistory && typeof storedFastingHistory === 'object' && !Array.isArray(storedFastingHistory)
       ? storedFastingHistory
       : {};
+    let fastingHistoryNeedsSave = false;
+    for (const [key, entry] of Object.entries(fastingHistory)) {
+      if (entry && typeof entry === 'object' && !Array.isArray(entry) && entry.startDate === key
+        && !normalizeFastingPalette(entry.colors)) {
+        entry.colors = { ...fastingPalette };
+        fastingHistoryNeedsSave = true;
+      }
+    }
+    if (fastingHistoryNeedsSave) localStorage.setItem(fastingHistoryStorageKey, JSON.stringify(fastingHistory));
     let currentProfile = normalizeProfile(JSON.parse(localStorage.getItem(profileStorageKey) || 'null'));
     const storedProfileHistory = JSON.parse(localStorage.getItem(profileHistoryStorageKey) || '{}');
     const profileHistory = {};
@@ -1242,6 +1303,20 @@
         || !Number.isFinite(eatingHours) || eatingHours <= 0 || eatingHours > 24
         || !Number.isFinite(marginHours) || marginHours < 0 || marginHours > 24) return null;
       return { fastingHours, eatingHours, marginHours };
+    }
+
+    function normalizeFastingPalette(palette) {
+      if (!palette || typeof palette !== 'object') return null;
+      const colors = {
+        fasting: palette.fasting,
+        eating: palette.eating,
+        digestion: palette.digestion,
+        insulin: palette.insulin,
+        fatBurn: palette.fatBurn
+      };
+      return Object.values(colors).every((color) => typeof color === 'string' && /^#[\da-f]{6}$/i.test(color))
+        ? colors
+        : null;
     }
 
     function fastingDateTime(date, time) {
@@ -1489,9 +1564,11 @@
       const historicalProfile = document.querySelector('#history-profile');
       const historicalFood = document.querySelector('#history-food');
       const historicalActivity = document.querySelector('#history-activity');
+      const historicalFasting = document.querySelector('#history-fasting');
       historicalProfile.hidden = !viewingCalendarDate;
       historicalFood.hidden = !viewingCalendarDate;
       historicalActivity.hidden = !viewingCalendarDate;
+      historicalFasting.hidden = !viewingCalendarDate;
       document.querySelector('#goal-rows').hidden = goals.length === 0;
       document.querySelector('#goals-date-label').textContent = isToday ? 'HOY' : formatDate(selectedDate);
       document.querySelector('#goals-back-label').textContent = goalsReturnTo === 'calendar' ? 'Volver al calendario' : 'Volver a Hoy';
@@ -1509,6 +1586,7 @@
         renderHistoricalProfile(selectedDate);
         renderHistoricalFood(selectedDate);
         renderHistoricalActivity(selectedDate);
+        renderHistoricalFasting(selectedDate);
       }
     }
 
@@ -1608,6 +1686,7 @@
         const entries = goalsFor(key);
         const food = foodSummaryFor(key);
         const activity = physicalActivitySummaryFor(key);
+        const fasting = fastingEntryFor(key);
         const profile = key <= today ? profileForDate(key) : null;
         const isToday = key === today;
         const isFuture = key > today;
@@ -1621,6 +1700,11 @@
         if (entries.length) descriptionParts.push(`${entries.length} objetivo${entries.length === 1 ? '' : 's'}, ${completed} cumplido${completed === 1 ? '' : 's'}`);
         if (food.meals.length || food.coffees.length) descriptionParts.push(`${food.meals.length} comida${food.meals.length === 1 ? '' : 's'} y ${food.coffees.length} café${food.coffees.length === 1 ? '' : 's'}, ${food.total.toLocaleString('es-ES')} kcal`);
         if (activity.photos.length || activity.description.trim() || activity.analysis) descriptionParts.push(`${activity.burned.toLocaleString('es-ES')} kcal de actividad física`);
+        if (fasting) {
+          const start = fastingDateTime(fasting.startDate, fasting.startTime);
+          const end = fastingDateTime(fasting.endDate, fasting.endTime);
+          descriptionParts.push(`${formatFastingHours((end.getTime() - start.getTime()) / 3_600_000)} h de ayuno`);
+        }
         if (profile) descriptionParts.push('perfil About me');
         const description = descriptionParts.join('; ') || 'sin registros guardados';
         button.setAttribute('aria-label', `${formatDate(key)}, ${description}${isFuture ? ', fecha futura' : ''}`);
@@ -1628,7 +1712,7 @@
         numberLabel.className = 'day-number';
         numberLabel.textContent = String(number);
         const indicator = document.createElement('span');
-        indicator.className = `calendar-indicator${entries.length || food.meals.length || food.coffees.length || activity.photos.length || activity.description.trim() || activity.analysis || profile ? ' has-goals' : ''}`;
+        indicator.className = `calendar-indicator${entries.length || food.meals.length || food.coffees.length || activity.photos.length || activity.description.trim() || activity.analysis || fasting || profile ? ' has-goals' : ''}`;
         indicator.setAttribute('aria-hidden', 'true');
         button.append(numberLabel, indicator);
         button.addEventListener('click', () => {
@@ -2080,6 +2164,40 @@
         pending.textContent = 'Actividad guardada · Info Sport pendiente';
         list.append(pending);
       }
+    }
+
+    function renderHistoricalFasting(key) {
+      const entry = fastingEntryFor(key);
+      const empty = document.querySelector('#history-fasting-empty');
+      const result = document.querySelector('#history-fasting-result');
+      const interval = document.querySelector('#history-fasting-interval');
+      const goalSummary = document.querySelector('#history-fasting-goal');
+      const chartCard = document.querySelector('#history-fasting-chart-card');
+      empty.hidden = Boolean(entry);
+      result.hidden = !entry;
+      interval.hidden = !entry;
+      goalSummary.hidden = !entry;
+      chartCard.hidden = !entry;
+      if (!entry) {
+        result.textContent = '';
+        interval.textContent = '';
+        goalSummary.textContent = '';
+        document.querySelector('#history-fasting-chart').replaceChildren();
+        return;
+      }
+
+      const start = fastingDateTime(entry.startDate, entry.startTime);
+      const end = fastingDateTime(entry.endDate, entry.endTime);
+      const durationHours = (end.getTime() - start.getTime()) / 3_600_000;
+      const goal = entry.goal || fastingGoal;
+      const achieved = durationHours >= goal.fastingHours - goal.marginHours;
+      result.className = `fasting-result ${achieved ? 'fasting-result-achieved' : 'fasting-result-failed'}`;
+      result.textContent = `${formatFastingHours(durationHours)} h · ${achieved ? 'Achieved' : 'Failed'}`;
+      const dateTimeOptions = { dateStyle: 'medium', timeStyle: 'short' };
+      interval.textContent = `${new Intl.DateTimeFormat('es-ES', dateTimeOptions).format(start)} – ${new Intl.DateTimeFormat('es-ES', dateTimeOptions).format(end)}`;
+      goalSummary.textContent = `Objetivo al guardar: ${formatFastingHours(goal.fastingHours)} h de ayuno, margen ${formatFastingHours(goal.marginHours)} h.`;
+      renderFastingChart(durationHours, document.querySelector('#history-fasting-chart'));
+      renderFastingPaletteReadout(document.querySelector('#history-fasting-colors'));
     }
 
     function removeFoodPreviews() {
@@ -2696,7 +2814,14 @@
       const start = fastingDateTime(entry.startDate, entry.startTime);
       const end = fastingDateTime(entry.endDate, entry.endTime);
       if (!start || !end || end <= start) return null;
-      return { startDate: entry.startDate, startTime: entry.startTime, endDate: entry.endDate, endTime: entry.endTime };
+      return {
+        startDate: entry.startDate,
+        startTime: entry.startTime,
+        endDate: entry.endDate,
+        endTime: entry.endTime,
+        goal: normalizeFastingGoal(entry.goal) || null,
+        colors: normalizeFastingPalette(entry.colors) || null
+      };
     }
 
     function formatFastingHours(value) {
@@ -2708,8 +2833,34 @@
         `Ayuno objetivo: ${formatFastingHours(fastingGoal.fastingHours)} h de ayuno / ${formatFastingHours(fastingGoal.eatingHours)} h de comida (margen ${formatFastingHours(fastingGoal.marginHours)} h).`;
     }
 
-    function renderFastingChart(entry, durationHours) {
-      const svg = document.querySelector('#fasting-chart');
+    function fastingTextColor(color) {
+      const channels = color.slice(1).match(/.{2}/g).map((channel) => parseInt(channel, 16) / 255);
+      const luminance = channels.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
+        .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
+      return luminance < 0.42 ? '#ffffff' : '#26332a';
+    }
+
+    function renderFastingPaletteReadout(container) {
+      const entries = [
+        ['AYUNO', fastingPalette.fasting],
+        ['COMIDA', fastingPalette.eating],
+        ['DIGESTIÓN ACTIVA', fastingPalette.digestion],
+        ['BAJADA INSULINA', fastingPalette.insulin],
+        ['QUEMA GRASAS', fastingPalette.fatBurn]
+      ];
+      container.replaceChildren();
+      for (const [label, color] of entries) {
+        const row = document.createElement('span');
+        const swatch = document.createElement('span');
+        swatch.className = 'fasting-color-swatch';
+        swatch.style.backgroundColor = color;
+        swatch.setAttribute('aria-hidden', 'true');
+        row.append(swatch, document.createTextNode(`${label} · ${color.toUpperCase()}`));
+        container.append(row);
+      }
+    }
+
+    function renderFastingChart(durationHours, svg = document.querySelector('#fasting-chart')) {
       const namespace = 'http://www.w3.org/2000/svg';
       const xStart = 70;
       const scale = 30;
@@ -2717,6 +2868,7 @@
       const fastingWidthHours = Math.min(durationHours, 24);
       svg.replaceChildren();
       svg.setAttribute('aria-label', `Gráfica de 24 horas desde el inicio del ayuno. Ayuno registrado: ${formatFastingHours(durationHours)} horas.`);
+      const barColors = fastingPalette;
 
       const addElement = (tag, attributes, text) => {
         const element = document.createElementNS(namespace, tag);
@@ -2729,24 +2881,24 @@
       addElement('title', {}, 'Intervalo de ayuno, ventana de comida y fases orientativas');
       const fastingWidth = fastingWidthHours * scale;
       if (fastingWidth > 0) {
-        addElement('rect', { x: xStart, y: 18, width: fastingWidth, height: 32, rx: 7, fill: '#dcefe1', stroke: '#5d9b6b' });
+        addElement('rect', { x: xStart, y: 18, width: fastingWidth, height: 32, rx: 7, fill: barColors.fasting, stroke: '#fff' });
         if (fastingWidth >= 54) {
-          addElement('text', { x: xStart + fastingWidth / 2, y: 39, 'text-anchor': 'middle', fill: '#235d35', 'font-size': 12, 'font-weight': 700 }, 'AYUNO');
+          addElement('text', { x: xStart + fastingWidth / 2, y: 39, 'text-anchor': 'middle', fill: fastingTextColor(barColors.fasting), 'font-size': 12, 'font-weight': 700 }, 'AYUNO');
         }
       }
       const eatingX = xStart + fastingWidth;
       const eatingWidth = chartWidth - fastingWidth;
       if (eatingWidth > 0) {
-        addElement('rect', { x: eatingX, y: 18, width: eatingWidth, height: 32, rx: 7, fill: '#f8ebd3', stroke: '#cf9a43' });
+        addElement('rect', { x: eatingX, y: 18, width: eatingWidth, height: 32, rx: 7, fill: barColors.eating, stroke: '#fff' });
         if (eatingWidth >= 62) {
-          addElement('text', { x: eatingX + eatingWidth / 2, y: 39, 'text-anchor': 'middle', fill: '#765116', 'font-size': 12, 'font-weight': 700 }, 'COMIDA');
+          addElement('text', { x: eatingX + eatingWidth / 2, y: 39, 'text-anchor': 'middle', fill: fastingTextColor(barColors.eating), 'font-size': 12, 'font-weight': 700 }, 'COMIDA');
         }
       }
 
       const phases = [
-        { start: 0, end: 4, label: 'DIGESTIÓN ACTIVA', fill: '#f6d5aa' },
-        { start: 4, end: 12, label: 'BAJADA INSULINA', fill: '#e9dcb5' },
-        { start: 12, end: fastingWidthHours, label: 'QUEMA GRASAS', fill: '#d4e5cf' }
+        { start: 0, end: 4, label: 'DIGESTIÓN ACTIVA', fill: barColors.digestion },
+        { start: 4, end: 12, label: 'BAJADA INSULINA', fill: barColors.insulin },
+        { start: 12, end: fastingWidthHours, label: 'QUEMA GRASAS', fill: barColors.fatBurn }
       ];
       for (const phase of phases) {
         const start = Math.min(phase.start, fastingWidthHours);
@@ -2755,7 +2907,7 @@
         const width = (end - start) * scale;
         addElement('rect', { x: xStart + start * scale, y: 66, width, height: 36, fill: phase.fill, stroke: '#fff', 'stroke-width': 1 });
         if (width >= 65) {
-          addElement('text', { x: xStart + (start + end) / 2 * scale, y: 88, 'text-anchor': 'middle', fill: '#443d31', 'font-size': 10, 'font-weight': 700 }, phase.label);
+          addElement('text', { x: xStart + (start + end) / 2 * scale, y: 88, 'text-anchor': 'middle', fill: fastingTextColor(phase.fill), 'font-size': 10, 'font-weight': 700 }, phase.label);
         }
       }
 
@@ -2771,21 +2923,27 @@
       const start = fastingDateTime(entry.startDate, entry.startTime);
       const end = fastingDateTime(entry.endDate, entry.endTime);
       const durationHours = (end.getTime() - start.getTime()) / 3_600_000;
-      const achieved = durationHours >= fastingGoal.fastingHours - fastingGoal.marginHours;
+      const resultGoal = normalizeFastingGoal(entry.goal) || fastingGoal;
+      const achieved = durationHours >= resultGoal.fastingHours - resultGoal.marginHours;
       const result = document.querySelector('#fasting-result');
       result.className = `fasting-result ${achieved ? 'fasting-result-achieved' : 'fasting-result-failed'}`;
       result.textContent = `${formatFastingHours(durationHours)} h · ${achieved ? 'Achieved' : 'Failed'}`;
       const dateTimeOptions = { dateStyle: 'medium', timeStyle: 'short' };
       document.querySelector('#fasting-interval-label').textContent =
-        `${new Intl.DateTimeFormat('es-ES', dateTimeOptions).format(start)} – ${new Intl.DateTimeFormat('es-ES', dateTimeOptions).format(end)}`;
+        `${new Intl.DateTimeFormat('es-ES', dateTimeOptions).format(start)} – ${new Intl.DateTimeFormat('es-ES', dateTimeOptions).format(end)} · Objetivo al guardar: ${formatFastingHours(resultGoal.fastingHours)} h, margen ${formatFastingHours(resultGoal.marginHours)} h`;
       document.querySelector('#fasting-result-section').hidden = false;
-      renderFastingChart(entry, durationHours);
+      renderFastingChart(durationHours);
     }
 
     function renderFastingView() {
       document.querySelector('#fasting-goal-hours').value = String(fastingGoal.fastingHours);
       document.querySelector('#fasting-eating-hours').value = String(fastingGoal.eatingHours);
       document.querySelector('#fasting-margin-hours').value = String(fastingGoal.marginHours);
+      document.querySelector('#fasting-color-fast').value = fastingPalette.fasting;
+      document.querySelector('#fasting-color-eating').value = fastingPalette.eating;
+      document.querySelector('#fasting-color-digestion').value = fastingPalette.digestion;
+      document.querySelector('#fasting-color-insulin').value = fastingPalette.insulin;
+      document.querySelector('#fasting-color-fat').value = fastingPalette.fatBurn;
       updateFastingGoalSummary();
 
       const startDate = document.querySelector('#fasting-start-date');
@@ -3269,6 +3427,11 @@
       activityReturnTo = 'goals';
       setView('activity');
     });
+    document.querySelector('#open-selected-day-fasting').addEventListener('click', () => {
+      fastingEntryDate = selectedDate;
+      fastingReturnTo = 'goals';
+      setView('fasting');
+    });
     document.querySelector('#food-previous-day').addEventListener('click', () => moveFoodDate(-1));
     document.querySelector('#food-next-day').addEventListener('click', () => moveFoodDate(1));
     document.querySelector('#food-date').addEventListener('change', (event) => {
@@ -3299,6 +3462,33 @@
       }
       fastingEntryDate = selected;
       renderFastingView();
+    });
+    document.querySelector('#fasting-colors-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const palette = normalizeFastingPalette({
+        fasting: document.querySelector('#fasting-color-fast').value,
+        eating: document.querySelector('#fasting-color-eating').value,
+        digestion: document.querySelector('#fasting-color-digestion').value,
+        insulin: document.querySelector('#fasting-color-insulin').value,
+        fatBurn: document.querySelector('#fasting-color-fat').value
+      });
+      const status = document.querySelector('#fasting-colors-status');
+      if (!palette) {
+        status.textContent = 'Selecciona un color válido para cada barra.';
+        status.className = 'save-note error';
+        return;
+      }
+      fastingPalette = palette;
+      localStorage.setItem(fastingPaletteStorageKey, JSON.stringify(fastingPalette));
+      for (const entry of Object.values(fastingHistory)) {
+        if (entry && typeof entry === 'object' && !Array.isArray(entry)) entry.colors = { ...fastingPalette };
+      }
+      localStorage.setItem(fastingHistoryStorageKey, JSON.stringify(fastingHistory));
+      status.textContent = 'Paleta guardada para las gráficas de todos los días.';
+      status.className = 'save-note';
+      const entry = fastingEntryFor(fastingEntryDate);
+      if (currentView === 'fasting' && entry) renderFastingResult(entry);
+      if (currentView === 'goals' && goalsReturnTo === 'calendar') renderHistoricalFasting(selectedDate);
     });
     document.querySelector('#fasting-goal-form').addEventListener('submit', (event) => {
       event.preventDefault();
@@ -3335,7 +3525,14 @@
         status.className = 'meal-status error';
         return;
       }
-      const entry = { startDate, startTime, endDate, endTime };
+      const entry = {
+        startDate,
+        startTime,
+        endDate,
+        endTime,
+        goal: { ...fastingGoal },
+        colors: { ...fastingPalette }
+      };
       fastingHistory[startDate] = entry;
       localStorage.setItem(fastingHistoryStorageKey, JSON.stringify(fastingHistory));
       fastingEntryDate = startDate;

@@ -25,7 +25,7 @@ Info Sport usa la misma URL y token que Food info y envía la solicitud a `/api/
 
 ## Ayuno intermitente
 
-En Inicio, abre **Ayuno intermitente** para fijar el fin de la última comida y el comienzo de la siguiente con los selectores de fecha y hora del dispositivo. El objetivo inicial es 16 h de ayuno, 8 h de comida y 0,50 h de margen; se conserva en este navegador hasta cambiarlo manualmente. Cada intervalo se guarda por fecha de inicio. El resultado compara las horas transcurridas con `horas_ayuno - margen`; **Resetear horas** borra el intervalo seleccionado sin cambiar el objetivo. La gráfica muestra las primeras 24 h desde el inicio del ayuno y fases fisiológicas orientativas.
+En Inicio, abre **Ayuno intermitente** para fijar el fin de la última comida y el comienzo de la siguiente con los selectores de fecha y hora del dispositivo. El objetivo inicial es 16 h de ayuno, 8 h de comida y 0,50 h de margen; se conserva en este navegador hasta cambiarlo manualmente. Cada intervalo y su objetivo se guardan por fecha de inicio. El resultado compara las horas transcurridas con `horas_ayuno - margen`; **Resetear horas** borra el intervalo seleccionado sin cambiar el objetivo. La gráfica muestra las primeras 24 h desde el inicio del ayuno y fases fisiológicas orientativas. En **Colores de la gráfica** se puede personalizar el color de las cinco barras; la paleta elegida se aplica a todas las fechas, se guarda en cada registro y se muestra en el detalle del calendario.
 
 ## Café y estimación de cafeína
 
