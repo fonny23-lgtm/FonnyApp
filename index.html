@@ -520,6 +520,10 @@
     .meal-total-line { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 750; }
     .drink-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; color: var(--muted); font-size: 12px; }
     .drink-row input { width: 98px; min-height: 38px; padding: 0 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
+    .coffee-heading { align-items: center; }
+    .coffee-title-group { display: flex; align-items: center; gap: 11px; }
+    .coffee-icon { display: grid; flex: 0 0 44px; width: 44px; height: 44px; place-items: center; border-radius: 15px; background: var(--tint); color: var(--accent); }
+    .coffee-icon svg { width: 26px; height: 26px; }
     .coffee-add { min-width: 44px; min-height: 44px; border: 1px solid var(--accent); border-radius: 13px; background: var(--accent); color: #fff; font-size: 24px; cursor: pointer; }
     .coffee-list { display: grid; gap: 8px; margin-top: 14px; }
     .coffee-entry { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border-radius: 13px; background: var(--page); }
@@ -1719,10 +1723,17 @@
       card.className = 'card meal-card';
       card.setAttribute('aria-labelledby', 'coffee-section-title');
       const heading = document.createElement('div');
-      heading.className = 'meal-heading';
+      heading.className = 'meal-heading coffee-heading';
+      const titleGroup = document.createElement('div');
+      titleGroup.className = 'coffee-title-group';
+      const icon = document.createElement('span');
+      icon.className = 'coffee-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 4c0 1 1 1 1 2M12 3c0 1 1 1 1 2"/></svg>';
       const title = document.createElement('h2');
       title.id = 'coffee-section-title';
       title.textContent = 'Cafeína';
+      titleGroup.append(icon, title);
       const addButton = document.createElement('button');
       addButton.className = 'coffee-add';
       addButton.type = 'button';
@@ -1738,7 +1749,7 @@
           `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
         document.querySelector('#coffee-dialog').showModal();
       });
-      heading.append(title, addButton);
+      heading.append(titleGroup, addButton);
       card.append(heading);
 
       const total = document.createElement('p');
