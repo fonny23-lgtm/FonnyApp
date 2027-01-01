@@ -1721,7 +1721,8 @@
         if (isToday) button.setAttribute('aria-current', 'date');
         const completed = entries.filter((goal) => goal.completed).length;
         const goalsAchieved = entries.length === 3 && completed === 3;
-        const caloriesAchieved = activity.balance !== null && activity.balance >= 0;
+        const hasDailyCalories = activity.foodTotal + activity.burned > 0;
+        const caloriesAchieved = activity.balance !== null && activity.balance >= 0 && hasDailyCalories;
         const activityRegistered = Boolean(activity.photos.length || activity.description.trim() || activity.analysis);
         let fastingDurationHours = 0;
         let fastingAchieved = false;
@@ -1734,7 +1735,11 @@
         }
         const descriptionParts = [
           entries.length ? `objetivos: ${completed}/3 completados` : 'sin objetivos definidos',
-          activity.balance === null ? 'balance calórico sin calcular' : `balance calórico ${caloriesAchieved ? 'no negativo' : 'negativo'}`,
+          activity.balance === null
+            ? 'balance calórico sin calcular'
+            : !hasDailyCalories
+              ? 'sin calorías de comidas ni actividad'
+              : `balance calórico ${caloriesAchieved ? 'no negativo' : 'negativo'}`,
           fasting ? `ayuno ${fastingAchieved ? 'conseguido' : 'no conseguido'}` : 'sin ayuno registrado',
           activityRegistered ? 'actividad física registrada' : 'sin actividad física registrada'
         ];
